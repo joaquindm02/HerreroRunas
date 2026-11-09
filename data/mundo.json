@@ -1,0 +1,487 @@
+{
+  "_ayuda": "Archivo editable a mano. 'eventos' = qué se gana/pierde al entrar a cada pasaje. 'minijuegos' = dónde se activa cada minijuego: 'antes_de' puede ser '' (al entrar al pasaje), 'FIN' (después del texto, antes de las opciones) o el comienzo de un párrafo del pasaje. 'si' es una condición opcional con las variables de la historia. 'audio' en un minijuego cambia la música/ambiente mientras se juega. 'solo_una_vez' hace que no se repita al volver a jugar (útil para el tutorial).",
+  "objetos": {
+    "espada": {
+      "nombre": "Espada de Asvald",
+      "desc": "Forjada por tus manos, a la manera vikinga. Nunca se la has entregado a nadie."
+    },
+    "tabla": {
+      "nombre": "Tabla de acertijos",
+      "desc": "Un metal que nadie conoce, cubierto de runas. Cada acertijo resuelto revela el siguiente destino."
+    },
+    "estrellas": {
+      "nombre": "Carta de estrellas",
+      "desc": "Regalo de Klas. La estrella polar nunca se mueve."
+    },
+    "receta": {
+      "nombre": "Receta de Ottavio",
+      "desc": "Aceite para cocinar, para curar... ¿y para el acero?"
+    },
+    "hierbas": {
+      "nombre": "Hierbas de Calipso",
+      "desc": "Lo que no cura el fuego del norte, lo cura la paciencia."
+    },
+    "salvoconducto": {
+      "nombre": "Salvoconducto de Hakan",
+      "desc": "Las palabras abren más puertas que las espadas."
+    },
+    "panuelo": {
+      "nombre": "Pañuelo de Aisha",
+      "desc": "Seda de Bagdad. Huele a especias y a desierto."
+    },
+    "espada_rota": {
+      "nombre": "Espada rota",
+      "desc": "Partida por el martillo de Thorgrim. Solo no pudiste."
+    },
+    "espada_maestra": {
+      "nombre": "Espada maestra",
+      "desc": "Acero del norte, ondas del sur y el saber de todos los pueblos."
+    }
+  },
+  "personajes": {
+    "asvald": {
+      "nombre": "Asvald",
+      "desc": "Herrero y guerrero vikingo."
+    },
+    "ralf": {
+      "nombre": "Ralf, el sabio",
+      "desc": "El anciano que tuvo la visión."
+    },
+    "thorgrim": {
+      "nombre": "Thorgrim",
+      "desc": "El navegante más experimentado del norte. Callado y de mirada dura."
+    },
+    "klas": {
+      "nombre": "Klas",
+      "desc": "Vikingo chistoso que no para de hablar. Sabe leer las estrellas."
+    },
+    "gisela": {
+      "nombre": "Gisela",
+      "desc": "Cazadora germana. Conoce cada sendero de su bosque."
+    },
+    "ottavio": {
+      "nombre": "Ottavio",
+      "desc": "Cocinero italiano. Todo lo resuelve con aceite."
+    },
+    "calipso": {
+      "nombre": "Calipso",
+      "desc": "Herborista griega. Tímida, pero sabe curar."
+    },
+    "hakan": {
+      "nombre": "Hakan",
+      "desc": "Clérigo turco. Habla más idiomas de los que puedes contar."
+    },
+    "aisha": {
+      "nombre": "Aisha",
+      "desc": "Bailarina de Bagdad, la de los dedos de seda."
+    },
+    "padre": {
+      "nombre": "Padre de Asvald",
+      "desc": "Herrero, como su padre y el padre de su padre."
+    },
+    "madre": {
+      "nombre": "Madre de Asvald",
+      "desc": ""
+    },
+    "sigrid": {
+      "nombre": "Sigrid",
+      "desc": "La hermana pequeña de Asvald."
+    },
+    "anciano": {
+      "nombre": "El sabio de la aldea",
+      "desc": ""
+    },
+    "abuelo": {
+      "nombre": "Abuelo de Aisha",
+      "desc": "Guardián de la entrada a la forja."
+    },
+    "guardia": {
+      "nombre": "Guardia",
+      "desc": ""
+    },
+    "alguien": {
+      "nombre": "Una voz entre la gente",
+      "desc": ""
+    }
+  },
+  "eventos": {
+    "Una vida vikinga": {
+      "dar": [
+        "espada"
+      ]
+    },
+    "Se izan las velas": {
+      "dar": [
+        "tabla"
+      ],
+      "unir": [
+        "thorgrim"
+      ]
+    },
+    "Un nuevo aliado vikingo": {
+      "dar": [
+        "estrellas"
+      ],
+      "unir": [
+        "klas"
+      ]
+    },
+    "Sin espada": {
+      "unir": [
+        "gisela"
+      ]
+    },
+    "Ottavio se une": {
+      "dar": [
+        "receta"
+      ],
+      "unir": [
+        "ottavio"
+      ]
+    },
+    "La disculpa": {
+      "dar": [
+        "receta"
+      ],
+      "unir": [
+        "ottavio"
+      ]
+    },
+    "Las hierbas de Calipso": {
+      "dar": [
+        "hierbas"
+      ],
+      "unir": [
+        "calipso"
+      ]
+    },
+    "Las palabras de Hakan": {
+      "dar": [
+        "salvoconducto"
+      ],
+      "unir": [
+        "hakan"
+      ]
+    },
+    "El último acertijo": {
+      "dar": [
+        "panuelo"
+      ],
+      "unir": [
+        "aisha"
+      ]
+    },
+    "La fiebre no se cura": {
+      "dejar": [
+        "klas"
+      ]
+    },
+    "La pérdida de un aliado": {
+      "dejar": [
+        "thorgrim"
+      ]
+    },
+    "La forja": {
+      "quitar": [
+        "espada"
+      ],
+      "dar": [
+        "espada_rota"
+      ]
+    },
+    "Entre las cenizas": {
+      "quitar": [
+        "tabla"
+      ]
+    },
+    "Perdidos en el fin del mundo": {
+      "quitar": [
+        "espada_rota"
+      ],
+      "dar": [
+        "espada_maestra"
+      ]
+    }
+  },
+  "minijuegos": [
+    {
+      "pasaje": "Una vida vikinga",
+      "antes_de": "FIN",
+      "juego": "forja",
+      "params": {
+        "titulo": "Templar la espada de Hippo",
+        "intro": "Termina la espada del vecino antes de que tu padre se impaciente. Golpea cuando el martillo pase por la zona dorada.",
+        "golpes": 6,
+        "velocidad": 0.85,
+        "zona": 0.22,
+        "fallos": 4
+      },
+      "audio": {
+        "musica": "music_cut.mp3",
+        "ambiente": {}
+      },
+      "solo_una_vez": true
+    },
+    {
+      "pasaje": "Atravesar la tormenta",
+      "antes_de": "",
+      "juego": "tormenta",
+      "params": {
+        "titulo": "¡A los remos!",
+        "intro": "Guía el barco entre las olas y las rocas hasta que pase lo peor de la tormenta.",
+        "duracion": 30,
+        "vidas": 3
+      }
+    },
+    {
+      "pasaje": "Aceptar la ayuda de Klas",
+      "antes_de": "—La estrella polar",
+      "juego": "estrellas",
+      "params": {
+        "titulo": "La estrella que no se mueve",
+        "intro": "«Todos giran a mi alrededor, pero yo nunca me muevo.» Observa el cielo con Klas y haz clic en la única estrella que no gira.",
+        "tiempo": 40
+      },
+      "audio": {
+        "musica": "music_cut.mp3",
+        "ambiente": {
+          "cricket.mp3": 1.0
+        }
+      }
+    },
+    {
+      "pasaje": "Las hierbas de Calipso",
+      "antes_de": "",
+      "juego": "hierbas",
+      "params": {
+        "titulo": "La infusión de Calipso",
+        "intro": "Elige las tres hierbas que pide Calipso y luego mantén el fuego bajo: lo que no cura el fuego, lo cura la paciencia."
+      }
+    },
+    {
+      "pasaje": "El último acertijo",
+      "antes_de": "",
+      "juego": "anillos",
+      "params": {
+        "titulo": "El mecanismo de la tabla",
+        "intro": "Aisha guía tus dedos. Gira los anillos hasta que todas las runas queden alineadas con la marca. Ojo: algunos anillos arrastran a otros.",
+        "anillos": 3,
+        "mezcla": 6,
+        "ayudante": "aisha"
+      }
+    },
+    {
+      "pasaje": "No gracias Aisha",
+      "antes_de": "Dejé que Calipso",
+      "juego": "anillos",
+      "params": {
+        "titulo": "El mecanismo de la tabla",
+        "intro": "Calipso lo intenta con sus manos de herborista. Gira los anillos hasta alinear todas las runas con la marca.",
+        "anillos": 3,
+        "mezcla": 6,
+        "ayudante": "calipso"
+      }
+    },
+    {
+      "pasaje": "Entre las cenizas",
+      "antes_de": "",
+      "juego": "combate",
+      "params": {
+        "titulo": "Escapar del martillo",
+        "intro": "Thorgrim ataca con todo. Esquiva sus golpes con las flechas del teclado mientras avanzas hacia la mano de Aisha.",
+        "modo": "huida",
+        "objetivo": 8,
+        "vidas": 3
+      },
+      "audio": {
+        "musica": "",
+        "ambiente": {
+          "sword_fight.mp3": 1.0
+        }
+      }
+    },
+    {
+      "pasaje": "El temple",
+      "antes_de": "",
+      "si": "ottavio",
+      "juego": "forja",
+      "params": {
+        "titulo": "La espada maestra",
+        "intro": "Forja a la manera de todos los pueblos. Cada compañero que te acompaña hace más amplia la zona dorada.",
+        "golpes": 10,
+        "velocidad": 1.35,
+        "zona": 0.11,
+        "bono_por_aliado": 0.025,
+        "fallos": 4,
+        "maestra": true
+      },
+      "audio": {
+        "musica": "music_cut.mp3",
+        "ambiente": {}
+      }
+    },
+    {
+      "pasaje": "El duelo",
+      "antes_de": "Acepto.",
+      "juego": "combate",
+      "params": {
+        "titulo": "El duelo",
+        "intro": "Bloquea cada golpe de Thorgrim con la espada maestra hasta quebrar su martillo. Tus aliados te dan calma: cada uno te da más tiempo para reaccionar.",
+        "modo": "duelo",
+        "objetivo": 8,
+        "vidas": 3
+      }
+    }
+  ],
+  "audio": {
+    "_ayuda": "Qué suena en cada escena. 'lugares' usa el fondo del pasaje; 'pasajes' sobrescribe casos puntuales. 'musica' es un archivo ('' = sin música) y 'ambiente' es {archivo: volumen 0-1}. Las derrotas (PERDER) quedan en silencio tras el golpe de boom.mp3. Cada minijuego puede tener su propio 'audio' mientras se juega.",
+    "lugares": {
+      "herreria": {
+        "musica": "music_cut.mp3",
+        "ambiente": {
+          "smith.mp3": 0.6
+        }
+      },
+      "salon": {
+        "musica": "music_cut.mp3",
+        "ambiente": {
+          "storm.mp3": 0.35
+        }
+      },
+      "casa_noche": {
+        "musica": "music_cut.mp3",
+        "ambiente": {
+          "cricket.mp3": 1.0
+        }
+      },
+      "sueno": {
+        "musica": "",
+        "ambiente": {
+          "storm.mp3": 0.5,
+          "cricket.mp3": 0.6
+        }
+      },
+      "casa_ralf": {
+        "musica": "music_cut.mp3",
+        "ambiente": {}
+      },
+      "muelle": {
+        "musica": "music_cut.mp3",
+        "ambiente": {
+          "waves.mp3": 1.0
+        }
+      },
+      "tormenta": {
+        "musica": "",
+        "ambiente": {
+          "storm.mp3": 1.0,
+          "waves.mp3": 0.8
+        }
+      },
+      "mar_amanecer": {
+        "musica": "",
+        "ambiente": {
+          "waves.mp3": 1.0
+        }
+      },
+      "aldea_klas": {
+        "musica": "music_cut.mp3",
+        "ambiente": {}
+      },
+      "bosque": {
+        "musica": "",
+        "ambiente": {
+          "forest.mp3": 1.0
+        }
+      },
+      "italia": {
+        "musica": "",
+        "ambiente": {
+          "feast.mp3": 1.0
+        }
+      },
+      "grecia": {
+        "musica": "music_cut.mp3",
+        "ambiente": {}
+      },
+      "frontera": {
+        "musica": "music_cut.mp3",
+        "ambiente": {}
+      },
+      "bagdad": {
+        "musica": "",
+        "ambiente": {
+          "tavern.mp3": 1.0
+        }
+      },
+      "desierto_noche": {
+        "musica": "music_cut.mp3",
+        "ambiente": {
+          "cricket.mp3": 0.7
+        }
+      },
+      "desierto": {
+        "musica": "music_cut.mp3",
+        "ambiente": {}
+      },
+      "forja_hefesto": {
+        "musica": "music_cut.mp3",
+        "ambiente": {}
+      },
+      "ruinas": {
+        "musica": "music_cut.mp3",
+        "ambiente": {}
+      },
+      "mar_rojo": {
+        "musica": "",
+        "ambiente": {
+          "waves.mp3": 1.0,
+          "storm.mp3": 0.35
+        }
+      },
+      "batalla": {
+        "musica": "",
+        "ambiente": {
+          "sword_fight.mp3": 1.0
+        }
+      },
+      "aldea_paz": {
+        "musica": "music2.mp3",
+        "ambiente": {}
+      }
+    },
+    "pasajes": {
+      "La forja": {
+        "musica": "",
+        "ambiente": {
+          "sword_fight.mp3": 1.0
+        }
+      },
+      "La espada maestra": {
+        "musica": "music_cut.mp3",
+        "ambiente": {
+          "smith.mp3": 0.5
+        }
+      },
+      "Las estrellas de Klas": {
+        "musica": "",
+        "ambiente": {
+          "waves.mp3": 0.8,
+          "cricket.mp3": 0.8
+        }
+      },
+      "Matar a Thorgrim": {
+        "musica": "",
+        "ambiente": {}
+      },
+      "La verdad": {
+        "musica": "music2.mp3",
+        "ambiente": {}
+      }
+    },
+    "titulo": {
+      "musica": "music.mp3",
+      "ambiente": {}
+    }
+  }
+}

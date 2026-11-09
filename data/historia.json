@@ -1,0 +1,3218 @@
+{
+ "inicio": "Una vida vikinga",
+ "variables": {
+  "aisha": false,
+  "barco_danado": false,
+  "calipso": false,
+  "espada_curva": true,
+  "gisela": false,
+  "hakan": false,
+  "herida_de_lobo": false,
+  "klas": false,
+  "orgulloso": false,
+  "ottavio": false,
+  "thorgrim_muerto": false,
+  "total_aliados": 0
+ },
+ "pasajes": {
+  "Aceptar la ayuda de Klas": {
+   "tags": [],
+   "fase": 6,
+   "fase_nombre": "Pruebas, aliados y enemigos",
+   "fondo": "aldea_klas",
+   "retrato": "klas",
+   "nodos": [
+    {
+     "t": "text",
+     "v": "@@asvald@@—Está bien. —dije resignado mientras suspiraba—. Este es el acertijo.\n\nLe leí en voz alta el primer acertijo de la tabla:\n\n\"Todos giran a mi alrededor, pero yo nunca me muevo. Dame la espalda y encontrarás el camino.\"\n\nKlas quedó pensativo un segundo, y luego dijo.\n\n@@klas@@—Todas las estrellas giran durante la noche, menos una: la estrella polar. Siempre marca el norte. Si le das la espalda, vas hacia el sur.\n\n@@asvald@@—La estrella polar —dije en voz alta.\n\nLas runas de la tabla brillaron y apareció un nuevo símbolo: un árbol.\n\n@@klas@@—Wow —dijo Klas, emocionado—. ¿Qué significa eso?\n\n@@thorgrim@@—Parece que el próximo destino serán las tierras germanas —dijo Thorgrim, asustando a los demás que parecían haber olvidado su presencia.\n\n"
+    },
+    {
+     "t": "link",
+     "text": "Continuar",
+     "to": "Klas y las estrellas"
+    }
+   ]
+  },
+  "Adios Klas": {
+   "tags": [],
+   "fase": 6,
+   "fase_nombre": "Pruebas, aliados y enemigos",
+   "fondo": "aldea_klas",
+   "retrato": "",
+   "nodos": [
+    {
+     "t": "text",
+     "v": "@@asvald@@—Lo lamento Klas —dije—. Pero no tengo espacio para alguien como tú en este viaje.\n\n@@klas@@—Oh... Okay, entiendo —dijo Klas, claramente apenado—. Espero que les vaya bien en su viaje.\n\n@@asvald@@—Gracias. Toma —dije, mientras le extendí 5 runas de cobre—. Por tu ayuda con el acertijo.\n\n@@klas@@—No hay de qué —respondió—. Adiós.\n\nKlas se despidió y volvió a su pueblo, mientras yo me fui de vuelta al barco para continuar con la aventura.\n\n"
+    },
+    {
+     "t": "link",
+     "text": "Continuar",
+     "to": "El bosque de Gisela"
+    }
+   ]
+  },
+  "Calipso": {
+   "tags": [
+    "Decision"
+   ],
+   "fase": 6,
+   "fase_nombre": "Pruebas, aliados y enemigos",
+   "fondo": "grecia",
+   "retrato": "calipso",
+   "nodos": [
+    {
+     "t": "if",
+     "c": "herida_de_lobo",
+     "then": [
+      {
+       "t": "text",
+       "v": "En el viaje hacia Grecia, una herida causada por los lobos aún no sanaba del todo."
+      }
+     ],
+     "else": [
+      {
+       "t": "text",
+       "v": "En el viaje hacia Grecia, me hice una herida con el mastil que me molestó durante todo el viaje."
+      }
+     ]
+    },
+    {
+     "t": "text",
+     "v": "\n\nAl llegar a las ruinas de un templo encontramos a una joven recogiendo plantas entre las columnas. Se llama Calipso y es herborista.\n\nMe acerqué resignado para pedirle ayuda.\n\n@@asvald@@—Hola, estamos buscando una pista sobre la Forja de Hefesto. ¿Sabes algo al respecto?\n\n@@calipso@@—Sí, de hecho hay una inscripción muy parecida a sus runas vikingas.\n\n@@calipso@@—Veo que estás herido —dijo Calipso, apuntando a su brazo—. Puedo ayudar tratar tu herida si me lo permites.\n\n@@thorgrim@@—Es un simple rasmillón, vivirás —me dijo Thorgrim, algo impaciente.\n\n"
+    },
+    {
+     "t": "link",
+     "text": "Aceptar la ayuda de Calipso",
+     "to": "Las hierbas de Calipso"
+    },
+    {
+     "t": "text",
+     "v": "\n"
+    },
+    {
+     "t": "link",
+     "text": "Rechazar su ayuda",
+     "to": "Nos despedimos de Calipso"
+    }
+   ]
+  },
+  "Con espada": {
+   "tags": [],
+   "fase": 6,
+   "fase_nombre": "Pruebas, aliados y enemigos",
+   "fondo": "bosque",
+   "retrato": "",
+   "nodos": [
+    {
+     "t": "text",
+     "v": "@@asvald@@—Continuaremos con nuestras espadas —dije, decidido.\n\nAl oir esto, Thorgrim me asintió con la cabeza, pero no dijo nada. Gisela nos miró con decepción y nos abandonó.\n\n@@asvald@@—Bueno, ahora hay que encontrar el roble del que habló Gisela —dije.\n\nNos tomó todo el día dar con el roble más viejo del bosque que contenía la siguiente pista. Tuvimos que pelear con una manada de lobos hambrientos que logramos derrotar, pero no sin haber recibido un par de mordiscos y arañazos a cambio.\n\n@@thorgrim@@—Lo importante es que lo logramos, muchacho —dijo Thorgrim, convencido de que fue la mejor decisión.\n\nComparé las inscripciones del árbol con la tabla y señalaban el siguiente destino: una ciudad junto a un mar cálido, más al sur.\n\n"
+    },
+    {
+     "t": "set",
+     "assign": [
+      [
+       "herida_de_lobo",
+       "true"
+      ]
+     ]
+    },
+    {
+     "t": "text",
+     "v": "\n"
+    },
+    {
+     "t": "link",
+     "text": "Seguir al sur",
+     "to": "La mesa de Ottavio"
+    }
+   ]
+  },
+  "Conflicto interno": {
+   "tags": [
+    "Decision"
+   ],
+   "fase": 3,
+   "fase_nombre": "Rechazo de la llamada",
+   "fondo": "sueno",
+   "retrato": "",
+   "nodos": [
+    {
+     "t": "text",
+     "v": "No se lo habia contado a nadie, pero estaba empezando a sospechar que el sueño era una señal. Quizás yo era el elegido que estabamos esperando.\n\nLa idea no me gustó para nada. Ser el elegido significaría dejar la aldea y viajar por tierras extranjeras.\n\n@@asvald@@—No soy yo —me repetí a mi mismo—. Es solo un mal sueño. Ya pasará.\n\nPero la pesadilla se volvía cada vez más fuerte, hasta que una noche soñé con mi propia aldea en llamas.\n\n@@asvald@@—¡Tengo que hacer algo! —dije para adentro, frustrado—. Pero ¡¿Qué?!\n\n"
+    },
+    {
+     "t": "link",
+     "text": "Contarle a Ralf",
+     "to": "En busca de la verdad"
+    },
+    {
+     "t": "text",
+     "v": "\n"
+    },
+    {
+     "t": "link",
+     "text": "Callar y defender la aldea",
+     "to": "Martillo y negación"
+    }
+   ]
+  },
+  "Después de la reunión": {
+   "tags": [],
+   "fase": 2,
+   "fase_nombre": "Llamada a la aventura",
+   "fondo": "casa_noche",
+   "retrato": "",
+   "nodos": [
+    {
+     "t": "text",
+     "v": "Al volver a casa con mis padres, ninguno dijo nada durante la cena. La mayoría del pueblo salió exaltada de la reunión, maldiciendo a los dioses y preparándose para lo que se avecinaba inminentemente, pero nosotros salimos en silencio, sopesando lo anunciado.\n\n@@madre@@—Si el fin del mundo se acerca, ¿estaremos a salvo mientras aparezca ese elegido? —preguntó mi madre.\n\nMi padre no respondió. Ninguno sabía qué decir.\n\n"
+    },
+    {
+     "t": "link",
+     "text": "Ir a la cama a dormir",
+     "to": "La pesadilla"
+    }
+   ]
+  },
+  "El bosque de Gisela": {
+   "tags": [
+    "Decision"
+   ],
+   "fase": 6,
+   "fase_nombre": "Pruebas, aliados y enemigos",
+   "fondo": "bosque",
+   "retrato": "gisela",
+   "nodos": [
+    {
+     "t": "text",
+     "v": "El símbolo del árbol nos llevó a las tierras de los germanos, a un bosque tan espeso que, aunque era de día, parecia de noche. Al entrar, nos estaba esperando una mujer con un arco más alto que ella.\n\n@@gisela@@—Me llamo Gisela —dijo, seria—. Sé lo que buscan. Lo pueden encontrar en el roble más viejo de este bosque. Puedo guiarlos hasta allá.\n\n@@asvald@@—Perfecto —le dije—. Vamos.\n\n@@gisela@@—Pero en mi bosque ningún extranjero camina armado. Tu espada, vikingo, tendrás que dejarla aquí.\n\nThorgrim escupió al suelo.\n\n@@thorgrim@@—Ni lo pienses, muchacho. No confío en ella.\n\nMiré mi espada y pensé qué hacer. Entiendo a Thorgrim, pero no nos sobra el tiempo.\n\n"
+    },
+    {
+     "t": "sfx",
+     "op": "loop",
+     "file": "forest.mp3",
+     "vol": 1.0
+    },
+    {
+     "t": "text",
+     "v": "\n"
+    },
+    {
+     "t": "sfx",
+     "op": "stop",
+     "file": "music_cut.mp3",
+     "vol": 1.0
+    },
+    {
+     "t": "text",
+     "v": "\n\n"
+    },
+    {
+     "t": "link",
+     "text": "Entregar la espada",
+     "to": "Sin espada"
+    },
+    {
+     "t": "text",
+     "v": "\n"
+    },
+    {
+     "t": "link",
+     "text": "Entrar solos al bosque",
+     "to": "Con espada"
+    }
+   ]
+  },
+  "El duelo": {
+   "tags": [
+    "Decision"
+   ],
+   "fase": 11,
+   "fase_nombre": "Resurrección",
+   "fondo": "batalla",
+   "retrato": "thorgrim",
+   "nodos": [
+    {
+     "t": "if",
+     "c": "gisela",
+     "then": [
+      {
+       "t": "text",
+       "v": "Gisela toma altura y cubre la entrada con su arco."
+      }
+     ],
+     "else": []
+    },
+    {
+     "t": "text",
+     "v": "\n"
+    },
+    {
+     "t": "if",
+     "c": "aisha",
+     "then": [
+      {
+       "t": "text",
+       "v": "Aisha ayuda a llevar a las familias hacia un lugar seguro."
+      }
+     ],
+     "else": []
+    },
+    {
+     "t": "text",
+     "v": "\n"
+    },
+    {
+     "t": "if",
+     "c": "calipso",
+     "then": [
+      {
+       "t": "text",
+       "v": "Calipso prepara hierbas y vendas para los heridos."
+      }
+     ],
+     "else": []
+    },
+    {
+     "t": "text",
+     "v": "\n"
+    },
+    {
+     "t": "if",
+     "c": "ottavio",
+     "then": [
+      {
+       "t": "text",
+       "v": "Ottavio organiza provisiones y ofrece su aceite para atender a quienes lo necesitan."
+      }
+     ],
+     "else": []
+    },
+    {
+     "t": "text",
+     "v": "\n"
+    },
+    {
+     "t": "if",
+     "c": "hakan",
+     "then": [
+      {
+       "t": "text",
+       "v": "Hakan intenta convencer a los guerreros de que bajen las armas."
+      }
+     ],
+     "else": []
+    },
+    {
+     "t": "text",
+     "v": "\n"
+    },
+    {
+     "t": "if",
+     "c": "klas",
+     "then": [
+      {
+       "t": "text",
+       "v": "Klas observa el cielo y orienta a quienes se mueven entre el humo."
+      }
+     ],
+     "else": []
+    },
+    {
+     "t": "text",
+     "v": "\n\nGracias a quienes aceptaron acompañarme, la defensa resiste y el primer ataque se detiene.\n\nEntonces Thorgrim avanza solo hasta el centro del campo.\n\n@@thorgrim@@—¡Asvald! —grita—. ¡Un duelo, frente a todos! ¡Que el norte vea quién tiene la razón!\n\nAcepto. Esta vez no dependo solo de mi fuerza: aprovecho la paciencia, la calma y la disciplina que aprendí durante el viaje. Su martillo choca contra la espada maestra, y es el martillo el que se quiebra. Thorgrim cae de rodillas, desarmado.\n\nTodo el norte está mirando. La decisión que tome ahora también marcará el final de mi viaje.\n\n"
+    },
+    {
+     "t": "link",
+     "text": "Matar a Thorgrim",
+     "to": "Matar a Thorgrim"
+    },
+    {
+     "t": "text",
+     "v": "\n"
+    },
+    {
+     "t": "link",
+     "text": "Perdonarle la vida",
+     "to": "La verdad"
+    }
+   ]
+  },
+  "El ejército del norte": {
+   "tags": [
+    "Decision"
+   ],
+   "fase": 11,
+   "fase_nombre": "Resurrección",
+   "fondo": "batalla",
+   "retrato": "",
+   "nodos": [
+    {
+     "t": "text",
+     "v": "Mi aldea está rodeada. Thorgrim llegó antes que nosotros y convocó a las aldeas vikingas del extremo norte, las más cerradas y violentas.\n\n@@thorgrim@@—¡Ahí está el traidor! —grita Thorgrim al vernos—. ¡El que trajo a los extranjeros a nuestras tierras!\n\nCientos de guerreros esperan frente a la entrada de la aldea. Detrás, mi familia y mi pueblo resisten como pueden.\n\n"
+    },
+    {
+     "t": "if",
+     "c": "espada_curva",
+     "then": [
+      {
+       "t": "text",
+       "v": "Mi padre aparece junto a mi madre y Sigrid. Lleva en las manos la espada curva que le compró al mercader de Bagdad. Un guerrero descarga un golpe contra él, pero el acero extranjero resiste y desvía el filo. Mi padre logra proteger a mi familia y retrocede hasta un lugar seguro. Al verlo vivo, siento que aquella espada que desprecié acaba de salvarle la vida."
+      }
+     ],
+     "else": [
+      {
+       "t": "text",
+       "v": "Mi padre se planta delante de mi madre y Sigrid con su espada vikinga. Lucha para darles tiempo de ponerse a salvo, pero su hoja no soporta el choque contra las armas enemigas y se quiebra. Mi padre sigue protegiendo a mi familia con su propio cuerpo hasta que cae en combate. Quiero correr hacia él, pero los guerreros me cierran el paso."
+      }
+     ]
+    },
+    {
+     "t": "text",
+     "v": "\n\nEmpuño la espada maestra y siento su poder recorrerme el brazo. Por un momento, creo que podría con todos ellos, pero recuerdo que una sola espada no basta para proteger una aldea entera.\n\n"
+    },
+    {
+     "t": "sfx",
+     "op": "stop",
+     "file": "waves.mp3",
+     "vol": 1.0
+    },
+    {
+     "t": "text",
+     "v": "\n"
+    },
+    {
+     "t": "sfx",
+     "op": "stop",
+     "file": "cricket.mp3",
+     "vol": 1.0
+    },
+    {
+     "t": "text",
+     "v": "\n"
+    },
+    {
+     "t": "sfx",
+     "op": "loop",
+     "file": "sword_fight.mp3",
+     "vol": 1.0
+    },
+    {
+     "t": "text",
+     "v": "\n\n"
+    },
+    {
+     "t": "link",
+     "text": "Atacar solo con la espada maestra",
+     "to": "PERDER - El último vikingo"
+    },
+    {
+     "t": "text",
+     "v": "\n"
+    },
+    {
+     "t": "link",
+     "text": "Detenerme a pensar y organizar la defensa",
+     "to": "Todos para uno y uno para todos"
+    }
+   ]
+  },
+  "El fin": {
+   "tags": [
+    "GANAR"
+   ],
+   "fase": 12,
+   "fase_nombre": "Regreso con el elixir",
+   "fondo": "aldea_paz",
+   "retrato": "",
+   "nodos": [
+    {
+     "t": "text",
+     "v": "Vuelvo a mi herrería con los seis compañeros que hicieron posible la victoria: Klas, Gisela, Ottavio, Calipso, Hakan y Aisha. Ninguno de ellos cayó en la batalla. Cada cual aportó algo que yo jamás habría conseguido por mi cuenta, y mi aldea los recibe como amigos.\n\nAbro las puertas de mi taller y enseño lo que aprendí de cada uno de ellos. Algunos se quedan en el norte; otros vuelven a sus tierras, pero prometemos mantener el contacto y visitarnos. Desde entonces, llegan barcos de comercio cada verano y mi aldea deja de temer a quienes vienen de lejos.\n\nAisha se queda conmigo. Con el tiempo formamos una familia en la aldea donde crecí, y nuestra casa se llena de risas, historias de viaje y aprendices que quieren aprender a trabajar el metal.\n\nPartí como un guerrero terco y volví como un maestro. El Ragnarök quedó atrás, y los seis pueblos aprendieron a vivir en paz.\n\n"
+    },
+    {
+     "t": "if",
+     "c": "thorgrim_muerto",
+     "then": [
+      {
+       "t": "text",
+       "v": "Aunque mis amigos y mi familia sobrevivieron, la muerte de Thorgrim nunca dejó de pesarme. Hasta el fin de mis días me pregunté si, en aquel momento, había tomado la decisión correcta."
+      }
+     ],
+     "else": []
+    },
+    {
+     "t": "text",
+     "v": "\n\n"
+    },
+    {
+     "t": "color",
+     "color": "green",
+     "body": [
+      {
+       "t": "text",
+       "v": "EL FIN: TODOS UNIDOS"
+      }
+     ]
+    },
+    {
+     "t": "text",
+     "v": "\n\n"
+    },
+    {
+     "t": "link",
+     "text": "Jugar de nuevo",
+     "to": "Una vida vikinga"
+    }
+   ]
+  },
+  "El pasado de Thorgrim": {
+   "tags": [],
+   "fase": 7,
+   "fase_nombre": "Acercamiento",
+   "fondo": "desierto_noche",
+   "retrato": "thorgrim",
+   "nodos": [
+    {
+     "t": "text",
+     "v": "Una noche en el desierto, junto al fuego, Thorgrim me habló por primera vez de sí mismo.\n\n@@thorgrim@@—Cuando era niño, me capturaron en un saqueo —dijo, mirando las llamas—. Me vendieron como esclavo en estas tierras. Pasé por las manos de muchos amos, de culturas y creencias distintas. Todos iguales. Hasta que un día escapé y logré volver al norte.\n\n@@asvald@@—¿Dónde ocurrió esto? —le pregunté.\n\nNo obtuve respuesta.\n\n@@thorgrim@@—Por eso desprecio a los extranjeros, muchacho. A ti tampoco te agradaban. ¿Qué te pasó?\n\nNo supe qué responder. Unos meses atras habría pensado exactamente igual que él.\n\n"
+    },
+    {
+     "t": "sfx",
+     "op": "stop",
+     "file": "tavern.mp3",
+     "vol": 1.0
+    },
+    {
+     "t": "text",
+     "v": "\n"
+    },
+    {
+     "t": "sfx",
+     "op": "loop",
+     "file": "music_cut.mp3",
+     "vol": 1.0
+    },
+    {
+     "t": "text",
+     "v": "\n\n"
+    },
+    {
+     "t": "link",
+     "text": "Continuar",
+     "to": "La propuesta de Thorgrim"
+    }
+   ]
+  },
+  "El pueblo del pasado": {
+   "tags": [],
+   "fase": 8,
+   "fase_nombre": "La gran prueba",
+   "fondo": "desierto",
+   "retrato": "",
+   "nodos": [
+    {
+     "t": "text",
+     "v": "@@asvald@@—No, Thorgrim —le digo—. Ellos vienen conmigo.\n\nThorgrim me mira largo rato. Luego vuelve a acostarse sin decir nada.\n\nDías después llegamos al pueblo de Aisha, escondido entre dunas y rocas. Nos recibe su abuelo, un anciano de barba blanca.\n\n@@abuelo@@—He cuidado la entrada de la forja toda mi vida —nos dice—. Síganme.\n\nNos guía por un pasadizo hacia el corazón de la montaña. Thorgrim camina en silencio detrás de todos. Desde que entramos al pueblo, está pálido.\n\n"
+    },
+    {
+     "t": "link",
+     "text": "Seguir al anciano",
+     "to": "El reencuentro"
+    }
+   ]
+  },
+  "El quiebre de la espada curva": {
+   "tags": [],
+   "fase": 1,
+   "fase_nombre": "Mundo ordinario",
+   "fondo": "herreria",
+   "retrato": "",
+   "nodos": [
+    {
+     "t": "set",
+     "assign": [
+      [
+       "espada_curva",
+       "false"
+      ]
+     ]
+    },
+    {
+     "t": "text",
+     "v": "\n\nAgarré con fuerza mi martillo y de un solo golpe quebré la admirada espada curva que había comprado su padre.\n\n@@padre@@—¡¿Pero qué barbaridades haces!? —dijo mi padre, anonadado— Me costó 10 runas de cobre y una espada nueva.\n\n@@asvald@@—Tranquilo padre, te he hecho un favor. Esa espada no habría durado en las manos de un vikingo. Quien la usara habría estado condenado a morir por el solo hecho de empuñarla.\n\n@@padre@@—Te pareces cada vez más a ese Thorgrim... —dijo soltando un suspiro.\n\n"
+    },
+    {
+     "t": "link",
+     "text": "Cambiar de tema",
+     "to": "La reunión del pueblo"
+    }
+   ]
+  },
+  "El reencuentro": {
+   "tags": [],
+   "fase": 8,
+   "fase_nombre": "La gran prueba",
+   "fondo": "forja_hefesto",
+   "retrato": "thorgrim",
+   "nodos": [
+    {
+     "t": "text",
+     "v": "Frente a la forja, a la luz de las antorchas, el abuelo de Aisha mira por primera vez a Thorgrim a la cara. Los dos se quedan inmóviles.\n\n@@thorgrim@@—Tú... —susurra Thorgrim.\n\nEl anciano palidece.\n\n@@abuelo@@—No puede ser...\n\nThorgrim lo ha reconocido. Es el hombre que lo compró cuando era niño. El hombre que lo hizo esclavo.\n\nVeo cómo su mano baja lentamente hacia el martillo.\n\n"
+    },
+    {
+     "t": "link",
+     "text": "Continuar",
+     "to": "La pérdida de un aliado"
+    }
+   ]
+  },
+  "El sueño": {
+   "tags": [],
+   "fase": 3,
+   "fase_nombre": "Rechazo de la llamada",
+   "fondo": "sueno",
+   "retrato": "",
+   "nodos": [
+    {
+     "t": "text",
+     "v": "Pasaron los días y seguí teniendo la misma pesadilla. En ella, veía ciudades que nunca había visitado, pueblos con prendas y templos extraños, y todos caen uno tras otro bajo un cielo rojo.\n\nCada noche me despertaba empapado en sudor preguntándome:\n¿Por qué sigo soñando lo mismo? ¿Por qué yo?\n\n"
+    },
+    {
+     "t": "link",
+     "text": "Continuar",
+     "to": "Conflicto interno"
+    }
+   ]
+  },
+  "El temple": {
+   "tags": [],
+   "fase": 9,
+   "fase_nombre": "Recompensa",
+   "fondo": "ruinas",
+   "retrato": "",
+   "nodos": [
+    {
+     "t": "text",
+     "v": "Respiro hondo y golpeo el metal al ritmo que me enseñó mi padre, pero siguiendo los consejos de cada uno de mis amigos. Por primera vez en mi vida, no forjo solo.\n\nFalta el último paso: enfriar la hoja para templarla.\n"
+    },
+    {
+     "t": "if",
+     "c": "ottavio == true",
+     "then": [
+      {
+       "t": "text",
+       "v": "\n@@ottavio@@—¡Esperen! —grita Ottavio, destapando una de sus ánforas—. ¡Les dije que el aceite servía hasta para el acero!\n\nHundo la hoja en el aceite. Sale flexible y dura a la vez, con ondas que parecen olas. Es la espada maestra. Ningún pueblo podría haberla forjado solo.\n\n"
+      },
+      {
+       "t": "link",
+       "text": "Volver al norte",
+       "to": "Perdidos en el fin del mundo"
+      },
+      {
+       "t": "text",
+       "v": "\n"
+      }
+     ],
+     "else": [
+      {
+       "t": "text",
+       "v": "\nNo hay aceite, así que la enfrío en agua, como siempre. Se escucha un crujido y una grieta recorre la hoja de punta a punta.\n\n@@klas@@—¿No había un cocinero que hablaba de aceite y acero? —murmura Klas.\n\n"
+      },
+      {
+       "t": "link",
+       "text": "Continuar",
+       "to": "PERDER - Acero quebradizo"
+      },
+      {
+       "t": "text",
+       "v": "\n"
+      }
+     ]
+    }
+   ]
+  },
+  "El último acertijo": {
+   "tags": [],
+   "fase": 7,
+   "fase_nombre": "Acercamiento",
+   "fondo": "bagdad",
+   "retrato": "aisha",
+   "nodos": [
+    {
+     "t": "text",
+     "v": "@@asvald@@—La verdad es que me vendría bien un poco de ayuda —admití, hipnotizado por su belleza.\n\nLe entregué la tabla y le mostré el mecanismo escondido. Lo abrió en segundos. Dentro apareció un mapa.\n\n@@aisha@@—Esto... —dice, sorprendida—. Este es mi pueblo. Está en el desierto. Yo los llevaré.\n\n@@asvald@@—Encantado —le respondí sin pensarlo.\n\nThorgrim me miraba molesto por sobre su hombro. Observó el mapa de reojo y algo en su mirada cambió.\n\n"
+    },
+    {
+     "t": "set",
+     "assign": [
+      [
+       "aisha",
+       "true"
+      ]
+     ]
+    },
+    {
+     "t": "text",
+     "v": "\n"
+    },
+    {
+     "t": "link",
+     "text": "Partir al desierto",
+     "to": "El pasado de Thorgrim"
+    }
+   ]
+  },
+  "En busca de la verdad": {
+   "tags": [],
+   "fase": 4,
+   "fase_nombre": "Encuentro con el mentor",
+   "fondo": "casa_ralf",
+   "retrato": "ralf",
+   "nodos": [
+    {
+     "t": "text",
+     "v": "@@asvald@@—"
+    },
+    {
+     "t": "if",
+     "c": "orgulloso",
+     "then": [
+      {
+       "t": "text",
+       "v": "No, no estoy bien. "
+      }
+     ],
+     "else": []
+    },
+    {
+     "t": "text",
+     "v": "Necesito ayuda —dije desconcertado.\n\nAsí, decidí visitar a Ralf, quien me recibió en su casa, junto al fuego.\n\n@@ralf@@—Te estaba esperando, Asvald —dijo Ralf, como si ya supiera a qué iba.\n\nProcedí a contarle todo: las ciudades extrañas, el cielo rojo, la aldea en llamas. Ralf me escuchó en silencio, sin interrumpir. Cuando terminé, me miró fijamente.\n\n@@ralf@@—Ya no tengo dudas —dijo—. Tú eres el elegido.\n\n"
+    },
+    {
+     "t": "link",
+     "text": "Continuar",
+     "to": "La revelación"
+    }
+   ]
+  },
+  "Entre las cenizas": {
+   "tags": [],
+   "fase": 9,
+   "fase_nombre": "Recompensa",
+   "fondo": "ruinas",
+   "retrato": "",
+   "nodos": [
+    {
+     "t": "text",
+     "v": "Tomo la mano de Aisha y ella me arrastra detrás de la columna, mientras las flechas de Gisela obligan a Thorgrim a retroceder.\n\n@@thorgrim@@—¡Esto no termina aquí! —grita Thorgrim.\n\nFurioso, descarga su martillo contra los pilares hasta que el techo se derrumba sobre la forja. Luego desaparece en la noche. Mis amigos están a salvo.\n\nCalipso cura mis heridas durante días. Cuando por fin puedo levantarme, la Forja de Hefesto es solo un montón de piedras.\n\n@@aisha@@—Asvald, mira esto —dice Aisha. Con el derrumbe, la tabla se partió, y por dentro hay un último acertijo escondido.\n\nHakan lo traduce en voz alta:\n\n@@hakan@@—\"La forja nunca fue de piedra. Arde donde se juntan las manos de todos los pueblos.\"\n\nPor fin lo entiendo. No necesitamos la forja. Nos necesitamos entre nosotros.\n\n"
+    },
+    {
+     "t": "link",
+     "text": "Construir una forja nueva",
+     "to": "La espada maestra"
+    }
+   ]
+  },
+  "Klas y las estrellas": {
+   "tags": [
+    "Decision"
+   ],
+   "fase": 6,
+   "fase_nombre": "Pruebas, aliados y enemigos",
+   "fondo": "aldea_klas",
+   "retrato": "klas",
+   "nodos": [
+    {
+     "t": "text",
+     "v": "@@klas@@—Genial ¿Puedo ir con ustedes? —preguntó Klas, emocionado—. Nunca he visto las estrellas de otras tierras.\n\nThorgrim lo ignoró y se fue de vuelta al barco.Yo me quedé pensandolo un momento.\n\n@@asvald@@—Ralf dijo que conocería a buenos aliados que me ayudarían en mi viaje —pensé—. Pero pensaba que serían más imponentes que este debilucho. ¿Qué debería hacer?\n\n"
+    },
+    {
+     "t": "link",
+     "text": "Aceptar a Klas como nuevo aliado",
+     "to": "Un nuevo aliado vikingo"
+    },
+    {
+     "t": "text",
+     "v": "\n"
+    },
+    {
+     "t": "link",
+     "text": "Rechazar a Klas y volver al barco",
+     "to": "Adios Klas"
+    }
+   ]
+  },
+  "La aldea de Klas": {
+   "tags": [
+    "Decision"
+   ],
+   "fase": 6,
+   "fase_nombre": "Pruebas, aliados y enemigos",
+   "fondo": "aldea_klas",
+   "retrato": "klas",
+   "nodos": [
+    {
+     "t": "text",
+     "v": "La primera parada fue una aldea vikinga lejana, como Ralf nos había dicho. Era muy distinta a mi aldea: las casas eran de varios colores y los habitantes usaban prendas que nunca habia visto. De la nada apareció otro vikingo como de mi misma edad.\n\n@@klas@@—¿Así que vienen del norte? He escuchado que es frío —dijo, dándome palmadas en la espalda—. ¿Sabían que desde allá las estrellas se ven distinto? Por ejemplo, hay una que...\n\nLo detuve en seco y hablé por encima.\n\n@@asvald@@—¿Y quién se supone que eres tú?\n\n@@klas@@—Jajaja perdón, olvidé presentarme. Soy Klas, vikingo de esta aldea y un apasionado por las estrellas.\n\n@@asvald@@—Okay Klas, necesito ayuda con un acertijo. ¿Sabes de alguien que podría ayudarme?\n\n@@klas@@—Pues yo mismo estaría encantado en ayudarte —dijo Klas con cierta falsa modestia.\n\nMe quedé pensando. No sabía si podia confiar en este vikingo que acababa de conocer.\n\n"
+    },
+    {
+     "t": "sfx",
+     "op": "loop",
+     "file": "music_cut.mp3",
+     "vol": 1.0
+    },
+    {
+     "t": "text",
+     "v": "\n"
+    },
+    {
+     "t": "sfx",
+     "op": "stop",
+     "file": "waves.mp3",
+     "vol": 1.0
+    },
+    {
+     "t": "text",
+     "v": "\n\n"
+    },
+    {
+     "t": "link",
+     "text": "Ignorarlo y buscar ayuda en otra parte",
+     "to": "Sin ayuda de Klas"
+    },
+    {
+     "t": "text",
+     "v": "\n"
+    },
+    {
+     "t": "link",
+     "text": "Darle una oportunidad",
+     "to": "Aceptar la ayuda de Klas"
+    }
+   ]
+  },
+  "Atravesar la tormenta": {
+   "tags": [],
+   "fase": 5,
+   "fase_nombre": "Cruce del umbral",
+   "fondo": "tormenta",
+   "retrato": "",
+   "nodos": [
+    {
+     "t": "set",
+     "assign": [
+      [
+       "barco_danado",
+       "true"
+      ]
+     ]
+    },
+    {
+     "t": "text",
+     "v": "\n\n@@asvald@@—¡A los remos! —ordené, sin hacer caso a Thorgrim.\n\nRemamos con todas nuestras fuerzas. Logramos atravesar las olas, pero una roca sumergida golpea la quilla y deja una grieta en el casco. Thorgrim y yo conseguimos mantener el barco a flote y alcanzamos la primera aldea, aunque la embarcación queda seriamente dañada.\n\n@@thorgrim@@—Puede que sobreviva al viaje de ida —gruñe Thorgrim—, pero no deberías haber desafiado al mar.\n\nNo le respondí. No sabía que el daño acabaría decidiendo nuestro regreso.\n\n"
+    },
+    {
+     "t": "link",
+     "text": "Seguir adelante",
+     "to": "La aventura"
+    }
+   ]
+  },
+  "La aventura": {
+   "tags": [],
+   "fase": 6,
+   "fase_nombre": "Pruebas, aliados y enemigos",
+   "fondo": "mar_amanecer",
+   "retrato": "",
+   "nodos": [
+    {
+     "t": "text",
+     "v": "Al amanecer, la tormenta habia pasado. Thorgrim miró el cielo y fijó el rumbo sin decir nada. Él tuvo razón, y los dos lo sabíamos.\n\nSaqué la tabla y repasé lo que Ralf me había explicado: \"En cada lugar del camino hay un acertijo, y solo alguien de esa tierra puede ayudarte a resolverlo. Cada respuesta te revelará el siguiente destino, y quien te ayude será un buen aliado en tu viaje.\".\n\n@@asvald@@—No creo que necesite ayuda de nadie —pensé—. Seguro que Thorgrim y yo podremos con todo.\n\n"
+    },
+    {
+     "t": "sfx",
+     "op": "stop",
+     "file": "storm.mp3",
+     "vol": 1.0
+    },
+    {
+     "t": "text",
+     "v": "\n\n"
+    },
+    {
+     "t": "link",
+     "text": "Llegar a la primera aldea",
+     "to": "La aldea de Klas"
+    }
+   ]
+  },
+  "La bailarina de Bagdad": {
+   "tags": [
+    "Decision"
+   ],
+   "fase": 7,
+   "fase_nombre": "Acercamiento",
+   "fondo": "bagdad",
+   "retrato": "aisha",
+   "nodos": [
+    {
+     "t": "text",
+     "v": "Bagdad era la ciudad más grande que había visto en mi vida: mercados interminables, bibliotecas, cúpulas doradas y un río lleno de barcos.\n\nEn el mercado, una bailarina se movía entre la gente con una gracia que nunca había visto. Se llamaba Aisha, y todos la llamaban \"dedos de seda\". No pude dejar de mirarla, y no sabía muy bien por qué.\n\nEl último acertijo de la tabla no era un texto: era un pequeño mecanismo escondido en el metal. Intenté resolverlo durante horas, pero mis manos de herrero era demasiado gruesas.\n\n@@aisha@@—¿Qué haces, vikingo?¿Necesitas ayuda? —dijo Aisha, tan cerca de mi que pude oler su perfume de flores.\n\nSalte hacia atrás de la sorpresa. No había notado lo cerca que estaba.\n\n"
+    },
+    {
+     "t": "sfx",
+     "op": "loop",
+     "file": "tavern.mp3",
+     "vol": 1.0
+    },
+    {
+     "t": "text",
+     "v": "\n"
+    },
+    {
+     "t": "sfx",
+     "op": "stop",
+     "file": "music_cut.mp3",
+     "vol": 1.0
+    },
+    {
+     "t": "text",
+     "v": "\n\n"
+    },
+    {
+     "t": "link",
+     "text": "Aceptar su ayuda",
+     "to": "El último acertijo"
+    },
+    {
+     "t": "text",
+     "v": "\n"
+    },
+    {
+     "t": "link",
+     "text": "Rechazarla educadamente",
+     "to": "No gracias Aisha"
+    }
+   ]
+  },
+  "La disculpa": {
+   "tags": [],
+   "fase": 6,
+   "fase_nombre": "Pruebas, aliados y enemigos",
+   "fondo": "italia",
+   "retrato": "ottavio",
+   "nodos": [
+    {
+     "t": "set",
+     "assign": [
+      [
+       "ottavio",
+       "true"
+      ]
+     ]
+    },
+    {
+     "t": "text",
+     "v": "\nVolví a la cocina con la cabeza gacha. Pedir perdón me cuesta más que cualquier combate.\n\n@@asvald@@—Ottavio... lo siento. Fui un bruto.\n\nOttavio me mira un largo rato. Luego, sin decir nada, me sirve un plato. Como. Está delicioso.\n\n@@ottavio@@—Disculpas aceptadas —dijo al fin, conmovido—. Y voy con ustedes.\n\nCarga diez ánforas de aceite en el barco.\n\n@@ottavio@@—Sirve para todo: para cocinar, para curar... ¡hasta para el acero!\n\n"
+    },
+    {
+     "t": "if",
+     "c": "klas",
+     "then": [
+      {
+       "t": "link",
+       "text": "Navegar a Grecia",
+       "to": "La fiebre"
+      }
+     ],
+     "else": [
+      {
+       "t": "link",
+       "text": "Navegar a Grecia",
+       "to": "Calipso"
+      }
+     ]
+    }
+   ]
+  },
+  "La espada del mercader": {
+   "tags": [],
+   "fase": 1,
+   "fase_nombre": "Mundo ordinario",
+   "fondo": "herreria",
+   "retrato": "",
+   "nodos": [
+    {
+     "t": "text",
+     "v": "@@asvald@@—De dónde has sacado esa espada, padre? —dije, con bastante intriga. Pensaba que quizás procedía de alguna aldea del norte.\n\n@@padre@@—Se la compré al mercader esta mañana —respondió con cierta modestia—. Me dijo que es de la próspera ciudad de Bagdad, hecha con una aleación de acero que es prácticamente indestructible.\n\nPodía ver la emoción en los ojos de mi padre. Siempre tuvo una fascinación por los objetos extranjeros. Pero yo no lo soportaba.\n\n@@asvald@@—¡Bah! —dije, con rechazo— ¿Qué va a ser indestructible esa espada? Es imposible que sea mejor que las vikingas.\n\n"
+    },
+    {
+     "t": "link",
+     "text": "Darle con el martillo a la espada",
+     "to": "El quiebre de la espada curva"
+    },
+    {
+     "t": "text",
+     "v": "\n"
+    },
+    {
+     "t": "link",
+     "text": "Ignorar la espada y cambiar de tema",
+     "to": "La reunión del pueblo"
+    }
+   ]
+  },
+  "La espada maestra": {
+   "tags": [
+    "Decision"
+   ],
+   "fase": 9,
+   "fase_nombre": "Recompensa",
+   "fondo": "ruinas",
+   "retrato": "",
+   "nodos": [
+    {
+     "t": "text",
+     "v": "Entre las ruinas armamos una forja improvisada, y cada uno aporta lo suyo.\n\n@@gisela@@—Un fuelle hecho con pieles de mi caza —dice Gisela.\n\n@@klas@@—Esta noche las estrellas estarán perfectas —dice Klas, mirando el cielo.\n\n@@calipso@@—Estas plantas, mezcladas con el carbón, hacen más fuerte el acero —explica Calipso.\n\n@@hakan@@—Las inscripciones de los muros dicen cómo empezar —traduce Hakan.\n\nAisha toma el metal y, con sus dedos de seda, dibuja en él un patrón de ondas.\n\nPero cuando llega el momento de golpear, dudo. Mi padre me enseñó a forjar de una sola manera: la manera vikinga. Es lo único que conozco de verdad.\n\n"
+    },
+    {
+     "t": "sfx",
+     "op": "stop",
+     "file": "sword_fight.mp3",
+     "vol": 1.0
+    },
+    {
+     "t": "text",
+     "v": "\n\n"
+    },
+    {
+     "t": "link",
+     "text": "Forjar a la vikinga",
+     "to": "PERDER - Acero quebradizo"
+    },
+    {
+     "t": "text",
+     "v": "\n"
+    },
+    {
+     "t": "link",
+     "text": "Combinar todas las técnicas",
+     "to": "El temple"
+    }
+   ]
+  },
+  "La fiebre": {
+   "tags": [
+    "Decision"
+   ],
+   "fase": 6,
+   "fase_nombre": "Pruebas, aliados y enemigos",
+   "fondo": "grecia",
+   "retrato": "calipso",
+   "nodos": [
+    {
+     "t": "text",
+     "v": "En el viaje hacia Grecia, Klas cae enfermo. Arde en fiebre y ya no reconoce a nadie.\n\nAl llegar a las ruinas de un templo encontramos a una joven recogiendo plantas entre las columnas. Se llama Calipso y es herborista. Casi sin mirarnos a los ojos, se acerca a Klas.\n\n@@calipso@@—Tengo... tengo unas hierbas que pueden ayudarlo —dijo en voz baja—. Hay que preparar una infusión.\n\nThorgrim la aparta.\n\n@@thorgrim@@—En el norte la fiebre se cura con fuego. Se le hace sudar junto a las brasas y se le da hidromiel. Así se ha hecho siempre.\n\nLos dos me miran, esperando que decida.\n\n"
+    },
+    {
+     "t": "sfx",
+     "op": "stop",
+     "file": "feast.mp3",
+     "vol": 1.0
+    },
+    {
+     "t": "text",
+     "v": "\n"
+    },
+    {
+     "t": "sfx",
+     "op": "loop",
+     "file": "music_cut.mp3",
+     "vol": 1.0
+    },
+    {
+     "t": "text",
+     "v": "\n\n\n"
+    },
+    {
+     "t": "link",
+     "text": "Confiar en las hierbas de Calipso",
+     "to": "Las hierbas de Calipso"
+    },
+    {
+     "t": "text",
+     "v": "\n"
+    },
+    {
+     "t": "link",
+     "text": "Curarlo como en el norte",
+     "to": "La fiebre no se cura"
+    }
+   ]
+  },
+  "La fiebre no se cura": {
+   "tags": [],
+   "fase": 6,
+   "fase_nombre": "Pruebas, aliados y enemigos",
+   "fondo": "grecia",
+   "retrato": "",
+   "nodos": [
+    {
+     "t": "text",
+     "v": "@@asvald@@—Lo curaremos como en el norte —decidí, sin saber lo que pasaría.\n\nPonemos a Klas junto al fuego y le damos hidromiel, pero la fiebre sube en vez de bajar. Al día siguiente, Klas no despierta...\n\nPasé todo el día cavando la tumba de Klas.\n\nThorgrim se me acercó después para decirme que tenemos poco tiempo.\n\nDebemos continuar.\n\n"
+    },
+    {
+     "t": "set",
+     "assign": [
+      [
+       "klas",
+       "false"
+      ]
+     ]
+    },
+    {
+     "t": "text",
+     "v": "\n"
+    },
+    {
+     "t": "link",
+     "text": "Continuar",
+     "to": "Nos despedimos de Calipso"
+    }
+   ]
+  },
+  "La forja": {
+   "tags": [
+    "Decision"
+   ],
+   "fase": 8,
+   "fase_nombre": "La gran prueba",
+   "fondo": "forja_hefesto",
+   "retrato": "",
+   "nodos": [
+    {
+     "t": "text",
+     "v": "Thorgrim se lanza contra mis amigos. Me interpongo en su camino para defenderlos.\n\n@@asvald@@—¡Si quieres llegar a ellos, tendrás que pasar por mí!\n\n@@thorgrim@@—Con gusto —responde.\n\nEs más fuerte que yo y está ciego de rabia. Al tercer golpe, su martillo parte mi espada en dos. El siguiente me lanza contra el yunque. Quedo en el suelo, aturdido y con media espada en la mano, mientras Thorgrim se acerca para terminar conmigo.\n\n@@aisha@@—¡Asvald, ven! —me llama Aisha, tendiéndome la mano desde detrás de una columna.\n\nGisela tensa su arco. Mis amigos se disponen a ayudarme, pero todavía puedo decidir si aceptar su ayuda o dejar que mi orgullo me condene.\n\n"
+    },
+    {
+     "t": "sfx",
+     "op": "loop",
+     "file": "sword_fight.mp3",
+     "vol": 1.0
+    },
+    {
+     "t": "text",
+     "v": "\n\n"
+    },
+    {
+     "t": "link",
+     "text": "Rechazar su ayuda y atacar solo",
+     "to": "PERDER - El martillo de Thorgrim"
+    },
+    {
+     "t": "text",
+     "v": "\n"
+    },
+    {
+     "t": "link",
+     "text": "Aceptar la ayuda de mis amigos",
+     "to": "Entre las cenizas"
+    }
+   ]
+  },
+  "La frontera": {
+   "tags": [
+    "Decision"
+   ],
+   "fase": 6,
+   "fase_nombre": "Pruebas, aliados y enemigos",
+   "fondo": "frontera",
+   "retrato": "hakan",
+   "nodos": [
+    {
+     "t": "text",
+     "v": "El camino hacia el oriente estaba cerrado por una ciudad amurallada.\n\n@@guardia@@—Ningún extranjero armado pasa por aquí —nos dijo un guardia, cruzando su lanza frente a nosotros.\n\nJunto a la puerta, un hombre de túnica nos observa con curiosidad. Se nos presenta como Hakan, un clérigo turco. Nos habló en nuestro idioma, luego al guardia en el suyo y después a un mercader en un tercero.\n\n@@hakan@@—Déjenme hablar con los guardias —nos propuso—. Las palabras pueden abrir más puertas que el filo de sus espadas.\n\nThorgrim me lleva aparte.\n\n@@thorgrim@@—No confíes en este sacerdote, muchacho. No sabemos qué le puede decir a ese guardia. Esta noche escalamos el muro por el lado norte. Es lo más seguro, confía en mí.\n\n"
+    },
+    {
+     "t": "link",
+     "text": "Dejar que Hakan hable",
+     "to": "Las palabras de Hakan"
+    },
+    {
+     "t": "text",
+     "v": "\n"
+    },
+    {
+     "t": "link",
+     "text": "Seguir el plan de Thorgrim",
+     "to": "Por la fuerza"
+    }
+   ]
+  },
+  "La mesa de Ottavio": {
+   "tags": [
+    "Decision"
+   ],
+   "fase": 6,
+   "fase_nombre": "Pruebas, aliados y enemigos",
+   "fondo": "italia",
+   "retrato": "ottavio",
+   "nodos": [
+    {
+     "t": "text",
+     "v": "La tabla nos llevó a una ciudad en las tierras de Italia, con casas de piedra y un mar color turquesa. El acertijo de la tabla hablaba de \"lo que el sur pone en la mesa\".\n\nEn el puerto nos recibió Ottavio, un cocinero que suspiraba con cada palabra.\n\n@@ottavio@@—¡Viajeros! ¡Bienvenidos! —dijo, abriendo los brazos—. Yo los ayudaré con su acertijo, pero primero, ¡A comer!\n\nNos sentamos frente a un banquete: pan, queso, aceitunas, vino y un aceite dorado que Ottavio cuidaba como si fuera oro.\n\nRecuerdo mirar los platos con desconfianza. Olían raro, a especias que jamás había conocido. Sin embargo, todo parecía comida digna de los mismos dioses.\n\n"
+    },
+    {
+     "t": "sfx",
+     "op": "stop",
+     "file": "forest.mp3",
+     "vol": 1.0
+    },
+    {
+     "t": "text",
+     "v": "\n"
+    },
+    {
+     "t": "sfx",
+     "op": "loop",
+     "file": "feast.mp3",
+     "vol": 1.0
+    },
+    {
+     "t": "text",
+     "v": "\n\n"
+    },
+    {
+     "t": "link",
+     "text": "Comer el banquete",
+     "to": "Ottavio se une"
+    },
+    {
+     "t": "text",
+     "v": "\n"
+    },
+    {
+     "t": "link",
+     "text": "Rechazar la comida",
+     "to": "Un plato roto"
+    }
+   ]
+  },
+  "La pesadilla": {
+   "tags": [],
+   "fase": 2,
+   "fase_nombre": "Llamada a la aventura",
+   "fondo": "casa_noche",
+   "retrato": "",
+   "nodos": [
+    {
+     "t": "text",
+     "v": "Antes de dormir, fui a ver a Sigrid y le di un beso en la frente.\n\n@@sigrid@@—¿Todo estará bien, Asvald? ¿Tú nos protegerás? —me preguntó, medio dormida.\n\n@@asvald@@—Siempre —le dije.\n\nEsa misma noche, soñé con el fin del mundo.\n\n"
+    },
+    {
+     "t": "link",
+     "text": "Continuar",
+     "to": "El sueño"
+    }
+   ]
+  },
+  "La primera tormenta": {
+   "tags": [
+    "Decision"
+   ],
+   "fase": 5,
+   "fase_nombre": "Cruce del umbral",
+   "fondo": "tormenta",
+   "retrato": "thorgrim",
+   "nodos": [
+    {
+     "t": "text",
+     "v": "La primera noche en alta mar estalló una tormenta enorme. Las olas golpeaban el barco como martillos.\n\n@@thorgrim@@—¡Echen el ancla junto a esas rocas! —gritó Thorgrim—. ¡Hay que esperar a que pase! Contra este mar no ganaremos jamás.\n\nYo apreté los dientes. Nunca había perdido contra nada, y no me gustó la idea de rendirnos.\n\n"
+    },
+    {
+     "t": "sfx",
+     "op": "loop",
+     "file": "storm.mp3",
+     "vol": 1.0
+    },
+    {
+     "t": "text",
+     "v": "\n"
+    },
+    {
+     "t": "sfx",
+     "op": "stop",
+     "file": "music_cut.mp3",
+     "vol": 1.0
+    },
+    {
+     "t": "text",
+     "v": "\n\n"
+    },
+    {
+     "t": "link",
+     "text": "Hacerle caso a Thorgrim y esperar",
+     "to": "La aventura"
+    },
+    {
+     "t": "text",
+     "v": "\n"
+    },
+    {
+     "t": "link",
+     "text": "Atravesar la tormenta remando",
+     "to": "Atravesar la tormenta"
+    }
+   ]
+  },
+  "La propuesta de Thorgrim": {
+   "tags": [
+    "Decision"
+   ],
+   "fase": 7,
+   "fase_nombre": "Acercamiento",
+   "fondo": "desierto_noche",
+   "retrato": "thorgrim",
+   "nodos": [
+    {
+     "t": "text",
+     "v": "Esa noche, mientras los demás dormían, Thorgrim me despertó.\n\n@@thorgrim@@—Escúchame bien —me susurró—. Ya sabemos dónde está la forja. No los necesitamos más. Partamos al amanecer, solos tú y yo. La espada que salve al norte debe ser forjada por manos vikingas, no por esta banda de extranjeros.\n\nMiré a mis compañeros dormidos alrededor del fuego:\n"
+    },
+    {
+     "t": "if",
+     "c": "klas",
+     "then": [
+      {
+       "t": "text",
+       "v": "* Klas"
+      }
+     ],
+     "else": []
+    },
+    {
+     "t": "text",
+     "v": "\n"
+    },
+    {
+     "t": "if",
+     "c": "gisela",
+     "then": [
+      {
+       "t": "text",
+       "v": "* Gisela"
+      }
+     ],
+     "else": []
+    },
+    {
+     "t": "text",
+     "v": "\n"
+    },
+    {
+     "t": "if",
+     "c": "ottavio",
+     "then": [
+      {
+       "t": "text",
+       "v": "* Ottavio"
+      }
+     ],
+     "else": []
+    },
+    {
+     "t": "text",
+     "v": "\n"
+    },
+    {
+     "t": "if",
+     "c": "calipso",
+     "then": [
+      {
+       "t": "text",
+       "v": "* Calipso"
+      }
+     ],
+     "else": []
+    },
+    {
+     "t": "text",
+     "v": "\n"
+    },
+    {
+     "t": "if",
+     "c": "hakan",
+     "then": [
+      {
+       "t": "text",
+       "v": "* Hakan"
+      }
+     ],
+     "else": []
+    },
+    {
+     "t": "text",
+     "v": "\n"
+    },
+    {
+     "t": "if",
+     "c": "aisha",
+     "then": [
+      {
+       "t": "text",
+       "v": "* Aisha"
+      }
+     ],
+     "else": []
+    },
+    {
+     "t": "text",
+     "v": "\n\nSentí que estaba contra la espada y la pared. No estaba seguro qué hacer.\n\n"
+    },
+    {
+     "t": "link",
+     "text": "Irme solo con Thorgrim",
+     "to": "PERDER - La sombra del norte"
+    },
+    {
+     "t": "text",
+     "v": "\n"
+    },
+    {
+     "t": "link",
+     "text": "Quedarme con mis amigos",
+     "to": "El pueblo del pasado"
+    }
+   ]
+  },
+  "La pérdida de un aliado": {
+   "tags": [],
+   "fase": 8,
+   "fase_nombre": "La gran prueba",
+   "fondo": "forja_hefesto",
+   "retrato": "",
+   "nodos": [
+    {
+     "t": "text",
+     "v": "Todo pasa muy rápido.\n\n@@thorgrim@@—¡Me robaste la vida! —grita Thorgrim.\n\n@@abuelo@@—Eran otros tiempos... yo... —intenta explicar el anciano.\n\n@@aisha@@—¡Abuelo! —Aisha se interpone, pero Thorgrim la empuja a un lado.\n\nLa discusión se vuelve furia, y la furia se vuelve un golpe de martillo. El abuelo de Aisha cae y no vuelve a levantarse.\n\nAisha grita. Thorgrim se da vuelta hacia nosotros, con los ojos llenos de odio.\n\n@@thorgrim@@—¡Todos ustedes son iguales! —ruge—. Y tú, Asvald... ¡eres un traidor a tu pueblo!\n\n"
+    },
+    {
+     "t": "link",
+     "text": "Desenvainar la espada",
+     "to": "La forja"
+    }
+   ]
+  },
+  "La reunión del pueblo": {
+   "tags": [],
+   "fase": 1,
+   "fase_nombre": "Mundo ordinario",
+   "fondo": "herreria",
+   "retrato": "",
+   "nodos": [
+    {
+     "t": "text",
+     "v": "@@asvald@@—Bueno, cambiando de tema —dije, desinteresado—. Supe que habrá una reunión del pueblo.\n\n@@padre@@—Así es hijo —respondió mi padre—. Y ahora que eres todo un adulto, tienes el deber de asistir a ella también.\n\n@@asvald@@—Mientras no sea aburrida —dije, soltando un bostezo—, no tengo problema.\n\nMi padre suspira "
+    },
+    {
+     "t": "if",
+     "c": "! espada_curva",
+     "then": [
+      {
+       "t": "text",
+       "v": "de nuevo"
+      }
+     ],
+     "else": []
+    },
+    {
+     "t": "text",
+     "v": " y le pide a los dioses en silencio que ayuden a madurar a su hijo.\n\n"
+    },
+    {
+     "t": "link",
+     "text": "Ir a la reunión",
+     "to": "Se anuncia una visión"
+    }
+   ]
+  },
+  "La revelación": {
+   "tags": [
+    "Decision"
+   ],
+   "fase": 4,
+   "fase_nombre": "Encuentro con el mentor",
+   "fondo": "casa_ralf",
+   "retrato": "ralf",
+   "nodos": [
+    {
+     "t": "text",
+     "v": "@@ralf@@—Tu camino te llevará hasta la Forja de Hefesto —me explicó Ralf—, el dios griego de los herreros. Está en tierras muy lejanas, más allá de todo lo que conoces.\n\nSaca de un cofre una tabla de un metal que nunca había visto, cubierta de acertijos.\n\n@@ralf@@—Cada acertijo que resuelvas te mostrará el siguiente paso del camino —dijo Ralf—. Resuélvelos todos y llegarás a la forja.\n\nDudé un segundo antes de tomar la tabla, y Ralf lo notó.\n\n@@ralf@@—Sé que no confías en los extranjeros, muchacho. Pero el mundo es más grande que nuestra aldea. Y el fin del mundo también.\n\n"
+    },
+    {
+     "t": "link",
+     "text": "Tomar la tabla",
+     "to": "Se izan las velas"
+    },
+    {
+     "t": "text",
+     "v": "\n"
+    },
+    {
+     "t": "link",
+     "text": "Rechazarla y pedir que vaya otro",
+     "to": "PERDER - Que vaya otro"
+    }
+   ]
+  },
+  "La sorpresa de su padre": {
+   "tags": [],
+   "fase": 1,
+   "fase_nombre": "Mundo ordinario",
+   "fondo": "herreria",
+   "retrato": "",
+   "nodos": [
+    {
+     "t": "text",
+     "v": "Cuando salí del taller y entré a la casa, estaba mi padre esperándome con el mismo delantal de cuero que lleva usando desde que tenía memoria.\n\nMi padre es un herrero, al igual que lo fue su padre y el padre de él, y, siguiendo la tradición, aprendí la profesión de él que hoy ejerce con orgullo y pasión.\n\n@@padre@@—Mira lo que me han ofrecido esta mañana —dijo, emocionado.\n\nMi padre me muestra una espada curva con un metal distinto al que usan en la tienda. El nuestro es un metal grisaceo y que normalmente muestra varias líneas paralelas a lo largo de las espadas que se forjan con este acero, pero esta espada curva brillaba como ninguna espada que haya visto antes, y era completamente lisa, sin la más mínima imperfección.\n\n"
+    },
+    {
+     "t": "link",
+     "text": "Preguntar por la espada",
+     "to": "La espada del mercader"
+    }
+   ]
+  },
+  "Matar a Thorgrim": {
+   "tags": [],
+   "fase": 11,
+   "fase_nombre": "Resurrección",
+   "fondo": "batalla",
+   "retrato": "",
+   "nodos": [
+    {
+     "t": "set",
+     "assign": [
+      [
+       "thorgrim_muerto",
+       "true"
+      ]
+     ]
+    },
+    {
+     "t": "text",
+     "v": "\n\nThorgrim está de rodillas, desarmado, y el ejército entero espera mi decisión. Levanto la espada maestra y lo mato.\n\nNo hay gritos de victoria. Solo silencio, y la certeza de que ninguna explicación podrá deshacer lo que acabo de hacer.\n\n"
+    },
+    {
+     "t": "link",
+     "text": "Contar la verdad al ejército",
+     "to": "La verdad"
+    }
+   ]
+  },
+  "La verdad": {
+   "tags": [],
+   "fase": 11,
+   "fase_nombre": "Resurrección",
+   "fondo": "batalla",
+   "retrato": "",
+   "nodos": [
+    {
+     "t": "if",
+     "c": "thorgrim_muerto",
+     "then": [
+      {
+       "t": "text",
+       "v": "Thorgrim yace en la nieve. No siento orgullo por haberlo matado; solo el peso de una decisión que ya no puedo deshacer."
+      }
+     ],
+     "else": [
+      {
+       "t": "text",
+       "v": "Clavo la espada en la nieve, junto a Thorgrim.\n\n@@asvald@@—No voy a matarte —le digo—. Lo que te hicieron no se borra, Thorgrim. Pero ese hombre no era todos los extranjeros. Y yo no soy todos los vikingos.\n\nThorgrim me mira sin entender."
+      }
+     ]
+    },
+    {
+     "t": "text",
+     "v": "\n\nMe giro hacia el ejército y les cuento toda la verdad: la visión de Ralf, el viaje, los acertijos, los amigos que me salvaron y la espada que pude forjar gracias a las enseñanzas que reuní por el camino.\n\n@@asvald@@—Me fui de aquí creyendo que éramos mejores que todos —les digo—. Volví sabiendo que solos no somos nada.\n\nMi pueblo me mira distinto. Ya no soy el vikingo soberbio que se fue: soy un líder humilde. Uno a uno, los guerreros del norte bajan las armas.\n\nEsa noche, por primera vez en meses, el cielo deja de estar rojo. El Ragnarök se detiene. No era un ejército ni un monstruo lo que amenazaba al mundo, sino el odio que nos hacía luchar unos contra otros.\n\n"
+    },
+    {
+     "t": "sfx",
+     "op": "stop",
+     "file": "sword_fight.mp3",
+     "vol": 1.0
+    },
+    {
+     "t": "text",
+     "v": "\n\n"
+    },
+    {
+     "t": "set",
+     "assign": [
+      [
+       "total_aliados",
+       "0"
+      ]
+     ]
+    },
+    {
+     "t": "text",
+     "v": "\n"
+    },
+    {
+     "t": "if",
+     "c": "klas",
+     "then": [
+      {
+       "t": "set",
+       "assign": [
+        [
+         "total_aliados",
+         "total_aliados + 1"
+        ]
+       ]
+      }
+     ],
+     "else": []
+    },
+    {
+     "t": "text",
+     "v": "\n"
+    },
+    {
+     "t": "if",
+     "c": "gisela",
+     "then": [
+      {
+       "t": "set",
+       "assign": [
+        [
+         "total_aliados",
+         "total_aliados + 1"
+        ]
+       ]
+      }
+     ],
+     "else": []
+    },
+    {
+     "t": "text",
+     "v": "\n"
+    },
+    {
+     "t": "if",
+     "c": "ottavio",
+     "then": [
+      {
+       "t": "set",
+       "assign": [
+        [
+         "total_aliados",
+         "total_aliados + 1"
+        ]
+       ]
+      }
+     ],
+     "else": []
+    },
+    {
+     "t": "text",
+     "v": "\n"
+    },
+    {
+     "t": "if",
+     "c": "calipso",
+     "then": [
+      {
+       "t": "set",
+       "assign": [
+        [
+         "total_aliados",
+         "total_aliados + 1"
+        ]
+       ]
+      }
+     ],
+     "else": []
+    },
+    {
+     "t": "text",
+     "v": "\n"
+    },
+    {
+     "t": "if",
+     "c": "hakan",
+     "then": [
+      {
+       "t": "set",
+       "assign": [
+        [
+         "total_aliados",
+         "total_aliados + 1"
+        ]
+       ]
+      }
+     ],
+     "else": []
+    },
+    {
+     "t": "text",
+     "v": "\n"
+    },
+    {
+     "t": "if",
+     "c": "aisha",
+     "then": [
+      {
+       "t": "set",
+       "assign": [
+        [
+         "total_aliados",
+         "total_aliados + 1"
+        ]
+       ]
+      }
+     ],
+     "else": []
+    },
+    {
+     "t": "text",
+     "v": "\n\n"
+    },
+    {
+     "t": "if",
+     "c": "klas && gisela && ottavio && calipso && hakan && aisha",
+     "then": [
+      {
+       "t": "text",
+       "v": "\n"
+      },
+      {
+       "t": "link",
+       "text": "Continuar al final de todos unidos",
+       "to": "El fin"
+      },
+      {
+       "t": "text",
+       "v": "\n"
+      }
+     ],
+     "else": [
+      {
+       "t": "text",
+       "v": "\n"
+      },
+      {
+       "t": "if",
+       "c": "total_aliados < 4",
+       "then": [
+        {
+         "t": "text",
+         "v": "\n"
+        },
+        {
+         "t": "if",
+         "c": "aisha",
+         "then": [
+          {
+           "t": "link",
+           "text": "Continuar",
+           "to": "El fin con Aisha"
+          }
+         ],
+         "else": [
+          {
+           "t": "link",
+           "text": "Continuar",
+           "to": "El fin solitario"
+          }
+         ]
+        },
+        {
+         "t": "text",
+         "v": "\n"
+        }
+       ],
+       "else": [
+        {
+         "t": "text",
+         "v": "\n"
+        },
+        {
+         "t": "if",
+         "c": "aisha",
+         "then": [
+          {
+           "t": "text",
+           "v": "\nAunque había reunido a cuatro o cinco compañeros, no había logrado reunir a todos los pueblos. La victoria tendría un precio, y Aisha sería la única de mis compañeros que regresaría conmigo.\n"
+          },
+          {
+           "t": "link",
+           "text": "Continuar",
+           "to": "El fin con Aisha"
+          },
+          {
+           "t": "text",
+           "v": "\n"
+          }
+         ],
+         "else": [
+          {
+           "t": "text",
+           "v": "\nAunque había reunido a cuatro o cinco compañeros, no había logrado reunir a todos los pueblos. La victoria tendría un precio, y volvería solo a mi aldea.\n"
+          },
+          {
+           "t": "link",
+           "text": "Continuar",
+           "to": "El fin solitario"
+          },
+          {
+           "t": "text",
+           "v": "\n"
+          }
+         ]
+        },
+        {
+         "t": "text",
+         "v": "\n"
+        }
+       ]
+      },
+      {
+       "t": "text",
+       "v": "\n"
+      }
+     ]
+    }
+   ]
+  },
+  "Las estrellas de Klas": {
+   "tags": [],
+   "fase": 10,
+   "fase_nombre": "Camino de regreso",
+   "fondo": "mar_rojo",
+   "retrato": "klas",
+   "nodos": [
+    {
+     "t": "text",
+     "v": "@@asvald@@—Klas, ¿qué miras?\n\n@@klas@@—Ahí —dice, señalando un pequeño hueco entre las nubes rojas—. La que no se mueve.\n\nLa estrella polar. La misma del primer acertijo.\n\n@@klas@@—Al principio del viaje había que darle la espalda —dice Klas, sonriendo—. Ahora hay que seguirla para volver a casa.\n\nKlas guía el barco noche tras noche, buscando la estrella entre las nubes. Cuando por fin aparece la costa del norte, veo humo en el horizonte. Viene de mi aldea.\n\n\n"
+    },
+    {
+     "t": "link",
+     "text": "Desembarcar",
+     "to": "El ejército del norte"
+    }
+   ]
+  },
+  "Las hierbas de Calipso": {
+   "tags": [],
+   "fase": 6,
+   "fase_nombre": "Pruebas, aliados y enemigos",
+   "fondo": "grecia",
+   "retrato": "",
+   "nodos": [
+    {
+     "t": "text",
+     "v": "@@asvald@@—Hazlo —le digo a Calipso.\n\nElla prepara la infusión y "
+    },
+    {
+     "t": "if",
+     "c": "klas",
+     "then": [
+      {
+       "t": "text",
+       "v": "cuida a Klas"
+      }
+     ],
+     "else": [
+      {
+       "t": "text",
+       "v": "cuida de mi herida"
+      }
+     ]
+    },
+    {
+     "t": "text",
+     "v": " toda la noche. Al amanecer, "
+    },
+    {
+     "t": "if",
+     "c": "klas",
+     "then": [
+      {
+       "t": "text",
+       "v": "la fiebre ha bajado"
+      }
+     ],
+     "else": [
+      {
+       "t": "text",
+       "v": "mi herida ya está sanada"
+      }
+     ]
+    },
+    {
+     "t": "text",
+     "v": "."
+    },
+    {
+     "t": "if",
+     "c": "klas",
+     "then": [
+      {
+       "t": "text",
+       "v": "\n\n@@klas@@—¿Me perdí de algo? —pregunta Klas con la voz ronca—. Soñé que las estrellas me hablaban en griego.\n\nCalipso sonríe por primera vez. Ya más tranquila, nos muestra una inscripción griega entre las ruinas.\n\nAllí"
+      }
+     ],
+     "else": [
+      {
+       "t": "text",
+       "v": "\n\nThorgrim entró a la tienda impaciente y preguntó si podemos seguir avanzando de una vez por todas.\n\n@@calipso@@—Siganme —dijo Calipso—. Les mostraré la inscripción que buscan.\n\nUna vez llegan al lugar"
+      }
+     ]
+    },
+    {
+     "t": "text",
+     "v": ", Calipso les cuenta una leyenda identica a la visión de Ralf.\n\n@@calipso@@—Habla de Hefesto, el dios herrero de mi pueblo —explica—. Conozco su leyenda desde niña.\n\nLa inscripción revela el siguiente destino: un paso hacia el oriente.\n\n@@calipso@@—Quiero ir con ustedes —dijo Calipso—. Quiero ver la forja con mis propios ojos.\n\n"
+    },
+    {
+     "t": "set",
+     "assign": [
+      [
+       "calipso",
+       "true"
+      ]
+     ]
+    },
+    {
+     "t": "text",
+     "v": "\n"
+    },
+    {
+     "t": "link",
+     "text": "Viajar al oriente",
+     "to": "La frontera"
+    }
+   ]
+  },
+  "Las palabras de Hakan": {
+   "tags": [],
+   "fase": 6,
+   "fase_nombre": "Pruebas, aliados y enemigos",
+   "fondo": "frontera",
+   "retrato": "",
+   "nodos": [
+    {
+     "t": "text",
+     "v": "Por intuición, decidí confiar en las palabras de Hakan.\n\n@@asvald@@—Habla con ellos, Hakan.\n\nHakan conversó con los guardias durante una hora. Hay risas, apretones de manos y hasta una taza de té. Al final, las puertas se abren.\n\n@@asvald@@—¿Qué les dijiste? —le pregunté, asombrado.\n\n@@hakan@@—La verdad —respondió, sonriendo—. Que vienen a salvar el mundo. Y que pagan bien.\n\nEn una biblioteca de la ciudad, Hakan traduce la siguiente parte de la tabla: el camino sigue hacia Bagdad.\n\n@@hakan@@—Quiero ver cómo termina esta historia —dijo Hakan—. Si me lo permiten, iré con ustedes.\n\nThorgrim no dice nada, pero noto que aprieta los puños cada vez que Hakan habla.\n\n"
+    },
+    {
+     "t": "set",
+     "assign": [
+      [
+       "hakan",
+       "true"
+      ]
+     ]
+    },
+    {
+     "t": "text",
+     "v": "\n"
+    },
+    {
+     "t": "link",
+     "text": "Viajar a Bagdad",
+     "to": "La bailarina de Bagdad"
+    }
+   ]
+  },
+  "Martillo y negación": {
+   "tags": [
+    "Decision"
+   ],
+   "fase": 3,
+   "fase_nombre": "Rechazo de la llamada",
+   "fondo": "herreria",
+   "retrato": "",
+   "nodos": [
+    {
+     "t": "set",
+     "assign": [
+      [
+       "orgulloso",
+       "true"
+      ]
+     ]
+    },
+    {
+     "t": "text",
+     "v": "\n@@asvald@@—Si el fin del mundo viene, que venga. Lo voy a esperar con mi espada y mi martillo. —dije, obstinado.\n\nDurante semanas trabajé día y noche. Forjé hachas, escudos y lanzas para toda la aldea, pero los sueños solo empeoraron. Ahora veía a Sigrid llamándome entre el humo, y por más que corría, nunca lograba alcanzarla a tiempo.\n\n@@madre@@—Hijo, ¿está todo bien? —me preguntó mi madre una noche.\n\n"
+    },
+    {
+     "t": "link",
+     "text": "Seguir trabajando",
+     "to": "PERDER - El herrero que se quedó"
+    },
+    {
+     "t": "text",
+     "v": "\n"
+    },
+    {
+     "t": "link",
+     "text": "Tragarme el orgullo y pedir ayuda",
+     "to": "En busca de la verdad"
+    }
+   ]
+  },
+  "No gracias Aisha": {
+   "tags": [],
+   "fase": 7,
+   "fase_nombre": "Acercamiento",
+   "fondo": "bagdad",
+   "retrato": "",
+   "nodos": [
+    {
+     "t": "text",
+     "v": "@@asvald@@—Agradezco tu oferta, pero debo rechazarla —dije cortésmente.\n\n@@aisha@@—Una lástima —me respondió—. Tendré que buscar a otro hombre atractivo que quiera mi ayuda.\n\nDicho eso, Aisha desapareció entre las masas.\n\n"
+    },
+    {
+     "t": "if",
+     "c": "calipso",
+     "then": [
+      {
+       "t": "text",
+       "v": "@@calipso@@—Emm... ¿Asvald? —dijo Calipso, tímida— ¿Me dejarías intentarlo a mí?\n\nDejé que Calipso lo intente y logró resolverlo en unos segundo. Dentro apareció un mapa.\n\nThorgrim le quitó el mapa de las manos a Calipso.\n\n@@thorgrim@@—Yo conozco este lugar... —dijo con suspenso.\n\nDespués de un segundo de silencia, Thorgrim me dijo que él guiaría el camino.\n\n"
+      },
+      {
+       "t": "link",
+       "text": "Partir al desierto",
+       "to": "El pasado de Thorgrim"
+      }
+     ],
+     "else": [
+      {
+       "t": "text",
+       "v": "@@asvald@@—¿Qué haremos ahora? —me pregunté en voz alta.\n\nSeguimos intentando resolver el mecanismo, pero no logramos resolverlo a tiempo. El cielo se pinta de un color rojo, anunciando el final.\n\n"
+      },
+      {
+       "t": "color",
+       "color": "red",
+       "body": [
+        {
+         "t": "text",
+         "v": "Has perdido"
+        }
+       ]
+      },
+      {
+       "t": "text",
+       "v": "\n\n"
+      },
+      {
+       "t": "link",
+       "text": "Volver al inicio",
+       "to": "Una vida vikinga"
+      }
+     ]
+    }
+   ]
+  },
+  "Nos despedimos de Calipso": {
+   "tags": [],
+   "fase": 6,
+   "fase_nombre": "Pruebas, aliados y enemigos",
+   "fondo": "grecia",
+   "retrato": "",
+   "nodos": [
+    {
+     "t": "text",
+     "v": "@@asvald@@—Está bien —dije—. Sigamos adelante.\n\nNos despedimos de Calipso y fuimos a buscar la inscripción en las ruinas.\n\nDespués de un buen rato buscando, logramos encontrar la inscripción que señalaba nuestro siguiente destino: un paso hacia el oriente.\n\n"
+    },
+    {
+     "t": "link",
+     "text": "Viajar al oriente",
+     "to": "La frontera"
+    }
+   ]
+  },
+  "Ottavio se une": {
+   "tags": [],
+   "fase": 6,
+   "fase_nombre": "Pruebas, aliados y enemigos",
+   "fondo": "italia",
+   "retrato": "",
+   "nodos": [
+    {
+     "t": "set",
+     "assign": [
+      [
+       "ottavio",
+       "true"
+      ]
+     ]
+    },
+    {
+     "t": "text",
+     "v": "\nPruebo un pedazo de pan con aceite y, para mi sorpresa, no puedo parar de comer.\n\n@@ottavio@@—¡Ah! ¡Un hombre de buen gusto! —dijo Ottavio, feliz—. Ahora sí, el acertijo. Habla del aceite. Bajo mi cocina hay una vieja prensa romana con una inscripción parecida a las runas en la tabla.\n\nBajamos, y la inscripción encajaba con la tabla: el siguiente destino eran unas ruinas en Grecia.\n\n@@ottavio@@—Voy con ustedes —anunció Ottavio, mientras cargaba diez ánforas en el barco—. Y llevo mi aceite. Sirve para todo: para cocinar, para curar... ¡hasta para el acero!\n\nNo le presté mucha atención y seguimos adelante.\n\n"
+    },
+    {
+     "t": "if",
+     "c": "klas",
+     "then": [
+      {
+       "t": "link",
+       "text": "Navegar a Grecia",
+       "to": "La fiebre"
+      }
+     ],
+     "else": [
+      {
+       "t": "link",
+       "text": "Navegar a Grecia",
+       "to": "Calipso"
+      }
+     ]
+    }
+   ]
+  },
+  "PERDER - A la deriva en el fin del mundo": {
+   "tags": [
+    "PERDER"
+   ],
+   "fase": 10,
+   "fase_nombre": "Camino de regreso",
+   "fondo": "mar_rojo",
+   "retrato": "",
+   "nodos": [
+    {
+     "t": "text",
+     "v": "El cielo está cubierto y el mar parece no tener fin. "
+    },
+    {
+     "t": "if",
+     "c": "klas",
+     "then": [
+      {
+       "t": "text",
+       "v": "Klas había reconocido la estrella polar, pero elegí seguir mi instinto en vez de escucharlo."
+      }
+     ],
+     "else": [
+      {
+       "t": "text",
+       "v": "Sin Klas, ninguno de nosotros sabe encontrar la estrella polar ni calcular el rumbo correcto."
+      }
+     ]
+    },
+    {
+     "t": "text",
+     "v": " El barco da vueltas en un mar rojo y enloquecido hasta que la tormenta nos aleja de toda costa.\n\nNo encontramos otra ruta para volver a la aldea antes de que el Ragnarök alcance el norte.\n\n"
+    },
+    {
+     "t": "color",
+     "color": "red",
+     "body": [
+      {
+       "t": "text",
+       "v": "Has perdido: no lograste encontrar el camino a casa."
+      }
+     ]
+    },
+    {
+     "t": "text",
+     "v": "\n\n"
+    },
+    {
+     "t": "link",
+     "text": "Volver al inicio",
+     "to": "Una vida vikinga"
+    }
+   ]
+  },
+  "PERDER - Acero quebradizo": {
+   "tags": [
+    "PERDER"
+   ],
+   "fase": 9,
+   "fase_nombre": "Recompensa",
+   "fondo": "ruinas",
+   "retrato": "",
+   "nodos": [
+    {
+     "t": "text",
+     "v": "La espada parece terminada, pero en la primera prueba se parte en dos como si fuera de vidrio. Sin espada y sin forja, no tenemos cómo enfrentar lo que viene, y el Ragnarök cae sobre el mundo.\n\n"
+    },
+    {
+     "t": "if",
+     "c": "ottavio == false",
+     "then": [
+      {
+       "t": "text",
+       "v": "Quizás un cocinero italiano sabía algo que yo no.\n"
+      },
+      {
+       "t": "link",
+       "text": "Volver a Italia con Ottavio",
+       "to": "La mesa de Ottavio"
+      },
+      {
+       "t": "text",
+       "v": "\n"
+      }
+     ],
+     "else": []
+    },
+    {
+     "t": "text",
+     "v": "\n\n"
+    },
+    {
+     "t": "color",
+     "color": "red",
+     "body": [
+      {
+       "t": "text",
+       "v": "Has perdido"
+      }
+     ]
+    },
+    {
+     "t": "text",
+     "v": "\n\n"
+    },
+    {
+     "t": "link",
+     "text": "Volver al inicio",
+     "to": "Una vida vikinga"
+    }
+   ]
+  },
+  "PERDER - El herrero que se quedó": {
+   "tags": [
+    "PERDER"
+   ],
+   "fase": 3,
+   "fase_nombre": "Rechazo de la llamada",
+   "fondo": "aldea_llamas",
+   "retrato": "",
+   "nodos": [
+    {
+     "t": "text",
+     "v": "@@asvald@@—No, pero eso no importa si queremos salvar al pueblo. —le respondí a mi madre.\n\nAl poco tiempo llegó el Ragnarök, una noche sin luna. Las armas que había forjado eran buenas, pero no lo suficiente. Lo que venía del mar era más grande que cualquier aldea.\n\nMientras todo ardía a su alrededor, entendí, ya demasiado tarde, que la fuerza y el esfuerzo de un simple herrero jamás habrían sido suficiente.\n\n"
+    },
+    {
+     "t": "color",
+     "color": "red",
+     "body": [
+      {
+       "t": "text",
+       "v": "Has perdido"
+      }
+     ]
+    },
+    {
+     "t": "text",
+     "v": "\n\n"
+    },
+    {
+     "t": "link",
+     "text": "Volver al inicio",
+     "to": "Una vida vikinga"
+    }
+   ]
+  },
+  "PERDER - El martillo de Thorgrim": {
+   "tags": [
+    "PERDER"
+   ],
+   "fase": 8,
+   "fase_nombre": "La gran prueba",
+   "fondo": "forja_hefesto",
+   "retrato": "",
+   "nodos": [
+    {
+     "t": "text",
+     "v": "Rechacé la mano de mis amigos y me lancé contra Thorgrim con la espada rota. No tuve ninguna oportunidad. Su último golpe me dejó inconsciente.\n\nCuando despierto por un instante, escucho a mis compañeros pedir ayuda; Thorgrim también los ha vencido. Nos encierra a todos en la forja derruida y bloquea la salida con los restos de piedra. Nadie puede avisar a mi pueblo ni terminar la espada maestra. El tiempo pasa y el Ragnarök cae sobre el mundo.\n\n"
+    },
+    {
+     "t": "color",
+     "color": "red",
+     "body": [
+      {
+       "t": "text",
+       "v": "Has perdido: el orgullo te hizo rechazar la ayuda que necesitabas."
+      }
+     ]
+    },
+    {
+     "t": "text",
+     "v": "\n\n"
+    },
+    {
+     "t": "link",
+     "text": "Volver al inicio",
+     "to": "Una vida vikinga"
+    }
+   ]
+  },
+  "PERDER - El último vikingo": {
+   "tags": [
+    "PERDER"
+   ],
+   "fase": 11,
+   "fase_nombre": "Resurrección",
+   "fondo": "batalla",
+   "retrato": "",
+   "nodos": [
+    {
+     "t": "text",
+     "v": "Rechacé la ayuda de mis compañeros y avancé solo contra el ejército del norte. La espada maestra es la mejor que se ha forjado jamás, pero sigue siendo una sola espada. Derribo a varios guerreros antes de caer bajo el peso de los que me rodean.\n\nMi familia queda desprotegida y la defensa de la aldea se rompe. Lo último que veo es a Sigrid en la entrada, mientras el cielo se vuelve rojo. No puedes salvar a todos enfrentándote solo a un ejército.\n\n"
+    },
+    {
+     "t": "color",
+     "color": "red",
+     "body": [
+      {
+       "t": "text",
+       "v": "Has perdido"
+      }
+     ]
+    },
+    {
+     "t": "text",
+     "v": "\n\n"
+    },
+    {
+     "t": "link",
+     "text": "Volver al inicio",
+     "to": "Una vida vikinga"
+    }
+   ]
+  },
+  "PERDER - La sombra del norte": {
+   "tags": [
+    "PERDER"
+   ],
+   "fase": 7,
+   "fase_nombre": "Acercamiento",
+   "fondo": "desierto",
+   "retrato": "",
+   "nodos": [
+    {
+     "t": "text",
+     "v": "Partimos antes del amanecer, solo Thorgrim y yo.\n\nLlegamos al pueblo y encontramos la entrada de la forja, sellada con un mecanismo tan fino como el de la tabla. Lo intento una y otra vez, pero no logro abrirlo.\n\n@@thorgrim@@—¡Apártate! —rugió Thorgrim, y golpea la puerta con su martillo hasta que la montaña entera se derrumba sobre la forja.\n\nVuelvo al norte con las manos vacías, cada día más parecido a Thorgrim.\n\n"
+    },
+    {
+     "t": "color",
+     "color": "red",
+     "body": [
+      {
+       "t": "text",
+       "v": "Has perdido"
+      }
+     ]
+    },
+    {
+     "t": "text",
+     "v": "\n\n"
+    },
+    {
+     "t": "link",
+     "text": "Volver al inicio",
+     "to": "Una vida vikinga"
+    }
+   ]
+  },
+  "PERDER - Que vaya otro": {
+   "tags": [
+    "PERDER"
+   ],
+   "fase": 4,
+   "fase_nombre": "Encuentro con el mentor",
+   "fondo": "mar_gris",
+   "retrato": "",
+   "nodos": [
+    {
+     "t": "text",
+     "v": "@@asvald@@—Que vaya otro —le dije, y le devuelvo la tabla.\n\nRalf, resignado, envió a otro joven en mi lugar. El barco parte una mañana gris y nunca vuelve.\n\nMeses después, el cielo se tiñe de rojo y el Ragnarök cae sobre el norte. La tabla nunca encontró a su verdadero dueño.\n\n"
+    },
+    {
+     "t": "color",
+     "color": "red",
+     "body": [
+      {
+       "t": "text",
+       "v": "Has perdido"
+      }
+     ]
+    },
+    {
+     "t": "text",
+     "v": "\n\n"
+    },
+    {
+     "t": "link",
+     "text": "Volver al inicio",
+     "to": "Una vida vikinga"
+    }
+   ]
+  },
+  "PERDER - Tragados por el mar": {
+   "tags": [
+    "PERDER"
+   ],
+   "fase": 5,
+   "fase_nombre": "Cruce del umbral",
+   "fondo": "mar_rojo",
+   "retrato": "",
+   "nodos": [
+    {
+     "t": "text",
+     "v": "El daño que sufrió el barco durante la primera tormenta resultó peor de lo que creíamos. Cuando Thorgrim nos abandona y tratamos de volver al norte, las olas golpean el casco debilitado y la grieta se abre por completo.\n\nIntentamos mantener el barco a flote, pero termina hundiéndose en el mar rojo. Sin barco y sin una ruta alternativa, no llegamos a la aldea de Asvald a tiempo. El Ragnarök avanza mientras quedamos a la deriva.\n\n"
+    },
+    {
+     "t": "color",
+     "color": "red",
+     "body": [
+      {
+       "t": "text",
+       "v": "Has perdido: el barco no resistió los daños de la tormenta."
+      }
+     ]
+    },
+    {
+     "t": "text",
+     "v": "\n\n"
+    },
+    {
+     "t": "link",
+     "text": "Volver al inicio",
+     "to": "Una vida vikinga"
+    }
+   ]
+  },
+  "Perdidos en el fin del mundo": {
+   "tags": [
+    "Decision"
+   ],
+   "fase": 10,
+   "fase_nombre": "Camino de regreso",
+   "fondo": "mar_rojo",
+   "retrato": "",
+   "nodos": [
+    {
+     "t": "text",
+     "v": "Con la espada maestra, emprendemos el regreso al norte. Pero el Ragnarök ya comenzó: el cielo está rojo, el sol apenas brilla y el mar se ha vuelto loco. Thorgrim ya no está con nosotros, y debemos encontrar nuestro propio camino a casa.\n\n"
+    },
+    {
+     "t": "if",
+     "c": "barco_danado",
+     "then": [
+      {
+       "t": "text",
+       "v": "Durante la primera tormenta decidí seguir remando en vez de esperar. El barco sobrevivió entonces, pero el casco quedó dañado. Ahora las olas vuelven a golpearlo y el agua comienza a entrar por las grietas. No importa cuánto intentemos achicarla: el barco se hunde antes de alcanzar la costa. Sin embarcación no podremos llegar a la aldea a tiempo para detener el Ragnarök.\n\n"
+      },
+      {
+       "t": "link",
+       "text": "Intentar salvar el barco",
+       "to": "PERDER - Tragados por el mar"
+      }
+     ],
+     "else": [
+      {
+       "t": "text",
+       "v": "\n"
+      },
+      {
+       "t": "if",
+       "c": "klas",
+       "then": [
+        {
+         "t": "text",
+         "v": "Sin Thorgrim, nadie sabe navegar de vuelta. Después de días sin rumbo, empezamos a perder la esperanza.\n\n@@hakan@@—Estamos perdidos —dice Hakan.\n\n@@asvald@@—No —respondo—. Yo conozco el norte. Un vikingo siempre sabe dónde está su casa.\n\nKlas, por primera vez en todo el viaje, no hace ningún chiste. Está mirando fijamente el cielo.\n\n"
+        },
+        {
+         "t": "sfx",
+         "op": "loop",
+         "file": "waves.mp3",
+         "vol": 1.0
+        },
+        {
+         "t": "text",
+         "v": "\n"
+        },
+        {
+         "t": "sfx",
+         "op": "loop",
+         "file": "cricket.mp3",
+         "vol": 1.0
+        },
+        {
+         "t": "text",
+         "v": "\n\n"
+        },
+        {
+         "t": "link",
+         "text": "Navegar por instinto",
+         "to": "PERDER - A la deriva en el fin del mundo"
+        },
+        {
+         "t": "text",
+         "v": "\n"
+        },
+        {
+         "t": "link",
+         "text": "Preguntarle a Klas qué mira",
+         "to": "Las estrellas de Klas"
+        },
+        {
+         "t": "text",
+         "v": "\n"
+        }
+       ],
+       "else": [
+        {
+         "t": "text",
+         "v": "Sin Klas, no sabemos reconocer la estrella polar ni tenemos otra forma de orientarnos. Intentamos guiarnos por la costa, pero las nubes rojas ocultan el cielo y el barco da vueltas durante días. No encontraremos el camino a casa a tiempo.\n\n"
+        },
+        {
+         "t": "link",
+         "text": "Intentar encontrar el norte sin Klas",
+         "to": "PERDER - A la deriva en el fin del mundo"
+        }
+       ]
+      },
+      {
+       "t": "text",
+       "v": "\n"
+      }
+     ]
+    }
+   ]
+  },
+  "Por la fuerza": {
+   "tags": [],
+   "fase": 6,
+   "fase_nombre": "Pruebas, aliados y enemigos",
+   "fondo": "frontera",
+   "retrato": "",
+   "nodos": [
+    {
+     "t": "text",
+     "v": "@@asvald@@—Esta noche, por el muro —le dije a Thorgrim.\n\nA medianoche escalamos. Thorgrim es el primero en llegar arriba, y el primero en ver a un par de guardias que estaban justo donde aterrizó. Ellos pensaron que era una invasión y desenvainaron sus armas. No tuvimos más remedio que pelear con ellos y matarlos.\n\nLogramos infiltrarnos en la biblioteca de la ciudad, pero no logramos traducir la siguiente pista, asi que tuvimos que robarnos un libro de traducciones y decifrarlo por nuestra cuenta.\n\nPasaron tres días cuando recién pudimos decifrar la siguiente parte de la tabla: el camino sigue hacia Bagdad.\n\n@@thorgrim@@—Vamos muchacho, queda poco —dijo Thorgrim.\n\nSentí que había cierta satisfacción en él al lograr traducir la pista. En lo único que pensaba yo era en los guardias que asesinamos por esa pista.\n\n"
+    },
+    {
+     "t": "link",
+     "text": "Viajar a Bagdad",
+     "to": "La bailarina de Bagdad"
+    }
+   ]
+  },
+  "Se anuncia una visión": {
+   "tags": [],
+   "fase": 2,
+   "fase_nombre": "Llamada a la aventura",
+   "fondo": "salon",
+   "retrato": "ralf",
+   "nodos": [
+    {
+     "t": "text",
+     "v": "Era un día de tormenta, y Ralf el sabio había convocado a todo el pueblo. Nunca lo había visto tan serio.\n\n@@ralf@@—He tenido una visión —dijo Ralf, y todos guardaron silencio—. Se avecina el Ragnarök. El fin del mundo.\n\nUn murmullo de miedo recorrió la sala.\n\n@@ralf@@—Pero no todo está perdido —continúa—. Los dioses me mostraron a un elegido, alguien capaz de detenerlo. Él o Ella tendrá que viajar por tierras lejanas hasta la Forja de Hefesto, y allí forjar la espada que salvará al mundo.\n\n@@alguien@@—¿Y quién es? —grita alguien desde el fondo.\n\n@@ralf@@—No lo sé —respondió Ralf—. Solo sé que aparecerá cuando llegue el momento.\n\nAl oir esto, quedé en blanco, solo pensé en mi hermana y que debía protegerla a toda costa.\n\n"
+    },
+    {
+     "t": "sfx",
+     "op": "stop",
+     "file": "smith.mp3",
+     "vol": 1.0
+    },
+    {
+     "t": "text",
+     "v": "\n\n"
+    },
+    {
+     "t": "link",
+     "text": "Volver a la casa",
+     "to": "Después de la reunión"
+    }
+   ]
+  },
+  "Se izan las velas": {
+   "tags": [],
+   "fase": 5,
+   "fase_nombre": "Cruce del umbral",
+   "fondo": "muelle",
+   "retrato": "thorgrim",
+   "nodos": [
+    {
+     "t": "text",
+     "v": "Ralf llamó a Thorgrim, el navegante más experimentado de la aldea. Él era un hombre callado, de mirada dura, que ha navegado más mares que nadie en el norte.\n\n@@ralf@@—Thorgrim, acompañarás a Asvald y lo guiarás hacia su destino —le ordenó Ralf.\n\nThorgrim me miró de arriba abajo, me extendió su mano y asintió sin decir palabra.\n\n@@ralf@@—Su primer destino es una aldea vikinga al otro lado del mar —nos dijo Ralf—. Allí los espera el primer acertijo.\n\nMe despedí de mi familia en el muelle. Recuerdo que Sigrid me abrazó tan fuerte que casi no me dejó respirar.\n\n@@sigrid@@—Prométeme que vas a volver —me dijo ella.\n\n@@asvald@@—Te lo prometo.\n\nEl barco zarpó y, por primera vez, ví mi aldea hacerse pequeña en el horizonte.\n\n"
+    },
+    {
+     "t": "sfx",
+     "op": "loop",
+     "file": "waves.mp3",
+     "vol": 1.0
+    },
+    {
+     "t": "text",
+     "v": "\n\n"
+    },
+    {
+     "t": "link",
+     "text": "Continuar",
+     "to": "La primera tormenta"
+    }
+   ]
+  },
+  "Sin ayuda de Klas": {
+   "tags": [],
+   "fase": 6,
+   "fase_nombre": "Pruebas, aliados y enemigos",
+   "fondo": "aldea_klas",
+   "retrato": "",
+   "nodos": [
+    {
+     "t": "text",
+     "v": "@@asvald@@—No, gracias. Prefiero buscar la ayuda de alguien más sabio.\n\n@@klas@@—Oh... Okay —dijo Klas, triste—. Te guiaré a la casa del sabio.\n\nUna vez llegamos a la casa del sabio, Klas se despidió, y Thorgrim y yo nos despedimos rápidamente de él. Nunca lo volví a ver.\n\nTocamos la puerta y el sábio nos recibió, abriendo la puerta con dificultad.\n\n@@anciano@@—¿En qué puedo ayudarlos, jóvenes?\n\n@@asvald@@—Necesitamos su ayuda para resolver un acertijo. Dice así:\n\n\"Todos giran a mi alrededor, pero yo nunca me muevo. Dame la espalda y encontrarás el camino.\"\n\nEl anciano se quedó pensando por un momento y respondió.\n\n@@anciano@@—Es la estrella polar. Es la única estrella que nunca gira, y siempre marca el norte. Si le das la espalda, apunta la sur.\n\nAnte la respesta del anciano, las runas de la tabla brillaron y mostraron el simbolo de un árbol.\n\n@@thorgrim@@—Parece que el próximo destino serán las tierras germanas —dijo Thorgrim—. Gracias anciano.\n\nThorgrim y yo volvimos al barco y zarpamos hacia nuestro nuevo destino.\n\n"
+    },
+    {
+     "t": "link",
+     "text": "Continuar",
+     "to": "El bosque de Gisela"
+    }
+   ]
+  },
+  "Sin espada": {
+   "tags": [],
+   "fase": 6,
+   "fase_nombre": "Pruebas, aliados y enemigos",
+   "fondo": "bosque",
+   "retrato": "",
+   "nodos": [
+    {
+     "t": "text",
+     "v": "@@asvald@@—Continuaremos sin nuestras espadas —dije, decidido.\n\nAl oir esto, Thorgrim me juzgó con la mirada, pero no dijo nada. Le entregamos nuestras armas a Gisela y nos agradeció nuestra confianza.\n\nGisela nos guió por senderos que yo nunca habría visto, esquivando trampas para lobos. Después de horas llegamos a un roble gigantesco con un mensaje grabado en la corteza. Lo comparé con la tabla y señalaba el siguiente destino: una ciudad junto a un mar cálido, más al sur.\n\nGisela nos devolvió nuestras armas.\n\n@@gisela@@—Para ser vikingo, no eres tan tonto —me dijo—. Voy con ustedes. Quiero ver qué hay más allá de los árboles.\n\n"
+    },
+    {
+     "t": "set",
+     "assign": [
+      [
+       "gisela",
+       "true"
+      ]
+     ]
+    },
+    {
+     "t": "text",
+     "v": "\n"
+    },
+    {
+     "t": "link",
+     "text": "Seguir al sur",
+     "to": "La mesa de Ottavio"
+    }
+   ]
+  },
+  "Todos para uno y uno para todos": {
+   "tags": [],
+   "fase": 11,
+   "fase_nombre": "Resurrección",
+   "fondo": "batalla",
+   "retrato": "",
+   "nodos": [
+    {
+     "t": "text",
+     "v": "Me detengo a pensar y miro a mi alrededor.\n\n"
+    },
+    {
+     "t": "if",
+     "c": "klas",
+     "then": [
+      {
+       "t": "text",
+       "v": "Klas, que me enseñó a leer las estrellas, está preparado para guiarnos."
+      }
+     ],
+     "else": []
+    },
+    {
+     "t": "text",
+     "v": "\n"
+    },
+    {
+     "t": "if",
+     "c": "gisela",
+     "then": [
+      {
+       "t": "text",
+       "v": "Gisela, que me guio por su bosque, cubre el camino con su arco."
+      }
+     ],
+     "else": []
+    },
+    {
+     "t": "text",
+     "v": "\n"
+    },
+    {
+     "t": "if",
+     "c": "calipso",
+     "then": [
+      {
+       "t": "text",
+       "v": "Calipso, que nos ayudó con sus hierbas, se ocupa de los heridos."
+      }
+     ],
+     "else": []
+    },
+    {
+     "t": "text",
+     "v": "\n"
+    },
+    {
+     "t": "if",
+     "c": "ottavio",
+     "then": [
+      {
+       "t": "text",
+       "v": "Ottavio pone sus conocimientos y su aceite al servicio de la defensa."
+      }
+     ],
+     "else": []
+    },
+    {
+     "t": "text",
+     "v": "\n"
+    },
+    {
+     "t": "if",
+     "c": "hakan",
+     "then": [
+      {
+       "t": "text",
+       "v": "Hakan intenta detener la lucha hablando con los guerreros."
+      }
+     ],
+     "else": []
+    },
+    {
+     "t": "text",
+     "v": "\n"
+    },
+    {
+     "t": "if",
+     "c": "aisha",
+     "then": [
+      {
+       "t": "text",
+       "v": "Aisha ayuda a las familias a llegar a un lugar seguro."
+      }
+     ],
+     "else": []
+    },
+    {
+     "t": "text",
+     "v": "\n\n"
+    },
+    {
+     "t": "if",
+     "c": "klas || gisela || ottavio || calipso || hakan || aisha",
+     "then": [
+      {
+       "t": "text",
+       "v": "No habría llegado tan lejos sin quienes decidieron acompañarme. Cada cultura es distinta, y eso no la hace peor: cada una destaca en algo, y gracias a esas diferencias logramos superar la aventura.\n\nPero la aventura aún no termina. Queda la última batalla.\n\n@@asvald@@—Lo mismo que hicimos todo el viaje —les digo—. Juntos.\n\n"
+      },
+      {
+       "t": "link",
+       "text": "Organizar la defensa con mis aliados",
+       "to": "El duelo"
+      }
+     ],
+     "else": [
+      {
+       "t": "text",
+       "v": "Miro a mi alrededor y comprendo que no hay nadie que pueda luchar a mi lado. Si intento detener al ejército sin aliados, mi aldea caerá.\n\n"
+      },
+      {
+       "t": "link",
+       "text": "Defender la aldea por mi cuenta",
+       "to": "PERDER - El último vikingo"
+      }
+     ]
+    }
+   ]
+  },
+  "Un nuevo aliado vikingo": {
+   "tags": [],
+   "fase": 6,
+   "fase_nombre": "Pruebas, aliados y enemigos",
+   "fondo": "aldea_klas",
+   "retrato": "klas",
+   "nodos": [
+    {
+     "t": "set",
+     "assign": [
+      [
+       "klas",
+       "true"
+      ]
+     ]
+    },
+    {
+     "t": "text",
+     "v": "\n\n@@asvald@@—Está bien —acepté a regañadientes—. Pero no hables tanto.\n\n@@klas@@—No prometo nada —dijo, soltando una risita.\n\nVolví al barco junto con Klas e izamos las velas para emprender el viaje al nuevo destino: el bosque de las tierras germanas del sur.\n\n"
+    },
+    {
+     "t": "link",
+     "text": "Continuar",
+     "to": "El bosque de Gisela"
+    }
+   ]
+  },
+  "Un plato roto": {
+   "tags": [
+    "Decision"
+   ],
+   "fase": 6,
+   "fase_nombre": "Pruebas, aliados y enemigos",
+   "fondo": "italia",
+   "retrato": "",
+   "nodos": [
+    {
+     "t": "text",
+     "v": "@@asvald@@—Gracias Ottavio, pero no estoy seguro de querer comer... esto —dije, apartando el plato.\n\nOttavio se pone rojo. Deja caer el plato que tenía en la mano, que se rompe en mil pedazos, y nos grita algo en su idioma que no necesita traducción. En segundos estamos en la calle.\n\n"
+    },
+    {
+     "t": "if",
+     "c": "klas",
+     "then": [
+      {
+       "t": "text",
+       "v": "@@klas@@—Bien hecho, Asvald —dice Klas, muerto de vergüenza—. Por suerte escuché en el puerto algo sobre una vieja prensa de aceite romana."
+      }
+     ],
+     "else": [
+      {
+       "t": "text",
+       "v": "@@asvald@@—Bueno, pudo haber sido peor —dije, en un tono burlesco.\n\n@@thorgrim@@—No te preocupes, Asvald —dijo Thorgrim—. Alcancé a escuchar por ahí algo sobre una vieja prensa de aceite romana."
+      }
+     ]
+    },
+    {
+     "t": "text",
+     "v": "\n\nEncontramos la prensa, y su inscripción reveló el siguiente destino: unas ruinas en Grecia.\n\n@@thorgrim@@—No necesitamos a un simple cocinero —dijo Thorgrim—. Sigamos.\n\nNo estaba tranquilo con lo sucedido, pero teníamos que seguir avanzando.\n\n"
+    },
+    {
+     "t": "link",
+     "text": "Volver a pedirle disculpas",
+     "to": "La disculpa"
+    },
+    {
+     "t": "text",
+     "v": "\n"
+    },
+    {
+     "t": "if",
+     "c": "klas",
+     "then": [
+      {
+       "t": "link",
+       "text": "Seguir sin Ottavio",
+       "to": "La fiebre"
+      }
+     ],
+     "else": [
+      {
+       "t": "link",
+       "text": "Seguir sin Ottavio",
+       "to": "Calipso"
+      }
+     ]
+    }
+   ]
+  },
+  "Una vida vikinga": {
+   "tags": [],
+   "fase": 1,
+   "fase_nombre": "Mundo ordinario",
+   "fondo": "herreria",
+   "retrato": "asvald",
+   "nodos": [
+    {
+     "t": "set",
+     "assign": [
+      [
+       "klas",
+       "false"
+      ],
+      [
+       "gisela",
+       "false"
+      ],
+      [
+       "ottavio",
+       "false"
+      ],
+      [
+       "calipso",
+       "false"
+      ],
+      [
+       "hakan",
+       "false"
+      ],
+      [
+       "aisha",
+       "false"
+      ]
+     ]
+    },
+    {
+     "t": "text",
+     "v": "\n"
+    },
+    {
+     "t": "set",
+     "assign": [
+      [
+       "espada_curva",
+       "true"
+      ],
+      [
+       "orgulloso",
+       "false"
+      ],
+      [
+       "barco_danado",
+       "false"
+      ],
+      [
+       "thorgrim_muerto",
+       "false"
+      ],
+      [
+       "total_aliados",
+       "0"
+      ]
+     ]
+    },
+    {
+     "t": "text",
+     "v": "\n\n@@padre@@—¡Ven hijo! Mira lo que ha llegado a la tienda —dijo mi padre.\n\n@@asvald@@—Ya voy. Dame un minuto.\n\nEstaba terminando de templar una nueva espada en el taller para su vecino Hippo mientras jugaba con mi hermana Sigrid a las adivinanzas.\n\n"
+    },
+    {
+     "t": "sfx",
+     "op": "loop",
+     "file": "music_cut.mp3",
+     "vol": 1.0
+    },
+    {
+     "t": "text",
+     "v": "\n\n"
+    },
+    {
+     "t": "link",
+     "text": "Salir del taller",
+     "to": "La sorpresa de su padre"
+    }
+   ]
+  },
+  "El fin solitario": {
+   "tags": [
+    "GANAR"
+   ],
+   "fase": 12,
+   "fase_nombre": "Regreso con el elixir",
+   "fondo": "aldea_paz",
+   "retrato": "",
+   "nodos": [
+    {
+     "t": "if",
+     "c": "total_aliados < 4",
+     "then": [
+      {
+       "t": "text",
+       "v": "Había llegado al final con menos de cuatro aliados. Todos los compañeros que habían viajado conmigo y que estuvieron a mi lado en la última batalla murieron en combate."
+      }
+     ],
+     "else": [
+      {
+       "t": "text",
+       "v": "Había reunido a "
+      },
+      {
+       "t": "print",
+       "e": "total_aliados"
+      },
+      {
+       "t": "text",
+       "v": " compañeros, pero no logré reunir a todos los pueblos. En la última batalla, los amigos que me acompañaron murieron tratando de proteger la aldea."
+      }
+     ]
+    },
+    {
+     "t": "text",
+     "v": "\n\n"
+    },
+    {
+     "t": "if",
+     "c": "klas",
+     "then": [
+      {
+       "t": "text",
+       "v": "Klas cayó defendiendo el flanco de la aldea."
+      }
+     ],
+     "else": []
+    },
+    {
+     "t": "text",
+     "v": "\n"
+    },
+    {
+     "t": "if",
+     "c": "gisela",
+     "then": [
+      {
+       "t": "text",
+       "v": "Gisela luchó hasta quedarse sin flechas."
+      }
+     ],
+     "else": []
+    },
+    {
+     "t": "text",
+     "v": "\n"
+    },
+    {
+     "t": "if",
+     "c": "ottavio",
+     "then": [
+      {
+       "t": "text",
+       "v": "Ottavio protegió a los heridos hasta el último momento."
+      }
+     ],
+     "else": []
+    },
+    {
+     "t": "text",
+     "v": "\n"
+    },
+    {
+     "t": "if",
+     "c": "calipso",
+     "then": [
+      {
+       "t": "text",
+       "v": "Calipso siguió curando a quienes pudo salvar."
+      }
+     ],
+     "else": []
+    },
+    {
+     "t": "text",
+     "v": "\n"
+    },
+    {
+     "t": "if",
+     "c": "hakan",
+     "then": [
+      {
+       "t": "text",
+       "v": "Hakan usó sus últimas palabras para pedir que detuvieran la lucha."
+      }
+     ],
+     "else": []
+    },
+    {
+     "t": "text",
+     "v": "\n\nAun así, logré detener el Ragnarök. Cuando el cielo volvió a despejarse, regresé solo a mi hogar. Abrí la herrería y me convertí en maestro, enseñando a los jóvenes de la aldea todo lo que sabía del metal. Mi trabajo dio paz y propósito a los demás, pero, al caer la noche, el silencio de mi casa me recordaba a quienes no volvieron. Viví sin formar otra familia, dedicado a mi oficio hasta el fin de mis días.\n\n"
+    },
+    {
+     "t": "if",
+     "c": "thorgrim_muerto",
+     "then": [
+      {
+       "t": "text",
+       "v": "Y aunque el mundo encontró la paz, yo nunca dejé de preguntarme si matar a Thorgrim fue la decisión correcta. Esa duda me acompañó hasta mi último día."
+      }
+     ],
+     "else": []
+    },
+    {
+     "t": "text",
+     "v": "\n\n"
+    },
+    {
+     "t": "color",
+     "color": "green",
+     "body": [
+      {
+       "t": "text",
+       "v": "EL FIN: EL MAESTRO SOLITARIO"
+      }
+     ]
+    },
+    {
+     "t": "text",
+     "v": "\n\n"
+    },
+    {
+     "t": "link",
+     "text": "Jugar de nuevo",
+     "to": "Una vida vikinga"
+    }
+   ]
+  },
+  "El fin con Aisha": {
+   "tags": [
+    "GANAR"
+   ],
+   "fase": 12,
+   "fase_nombre": "Regreso con el elixir",
+   "fondo": "aldea_paz",
+   "retrato": "",
+   "nodos": [
+    {
+     "t": "if",
+     "c": "total_aliados < 4",
+     "then": [
+      {
+       "t": "text",
+       "v": "Había llegado al final con menos de cuatro aliados. En la última batalla, todos mis compañeros cayeron, salvo Aisha."
+      }
+     ],
+     "else": [
+      {
+       "t": "text",
+       "v": "Aunque había reunido a "
+      },
+      {
+       "t": "print",
+       "e": "total_aliados"
+      },
+      {
+       "t": "text",
+       "v": " compañeros, no todos los pueblos habían unido sus fuerzas. En la última batalla, mis compañeros cayeron uno tras otro; solo Aisha sobrevivió conmigo."
+      }
+     ]
+    },
+    {
+     "t": "text",
+     "v": "\n\n"
+    },
+    {
+     "t": "if",
+     "c": "klas",
+     "then": [
+      {
+       "t": "text",
+       "v": "Klas murió guiándonos durante la defensa."
+      }
+     ],
+     "else": []
+    },
+    {
+     "t": "text",
+     "v": "\n"
+    },
+    {
+     "t": "if",
+     "c": "gisela",
+     "then": [
+      {
+       "t": "text",
+       "v": "Gisela agotó sus flechas protegiendo la retirada."
+      }
+     ],
+     "else": []
+    },
+    {
+     "t": "text",
+     "v": "\n"
+    },
+    {
+     "t": "if",
+     "c": "ottavio",
+     "then": [
+      {
+       "t": "text",
+       "v": "Ottavio se quedó junto a los heridos hasta el final."
+      }
+     ],
+     "else": []
+    },
+    {
+     "t": "text",
+     "v": "\n"
+    },
+    {
+     "t": "if",
+     "c": "calipso",
+     "then": [
+      {
+       "t": "text",
+       "v": "Calipso no dejó de atender a los heridos mientras pudo."
+      }
+     ],
+     "else": []
+    },
+    {
+     "t": "text",
+     "v": "\n"
+    },
+    {
+     "t": "if",
+     "c": "hakan",
+     "then": [
+      {
+       "t": "text",
+       "v": "Hakan trató de detener la lucha con palabras hasta su último aliento."
+      }
+     ],
+     "else": []
+    },
+    {
+     "t": "text",
+     "v": "\n\nAisha y yo conseguimos detener el Ragnarök y volvimos juntos a mi aldea. No teníamos riquezas ni grandes títulos, solo una casa sencilla, mi herrería y la compañía del otro. Aprendimos a vivir en paz y construimos una vida humilde, tranquila y llena de cariño. Envejecer juntos fue suficiente para nosotros, y permanecimos unidos hasta el fin de nuestros días.\n\n"
+    },
+    {
+     "t": "if",
+     "c": "thorgrim_muerto",
+     "then": [
+      {
+       "t": "text",
+       "v": "Pero incluso en los días más tranquilos, me preguntaba si matar a Thorgrim había sido necesario. Nunca encontré una respuesta que acallara del todo esa duda."
+      }
+     ],
+     "else": []
+    },
+    {
+     "t": "text",
+     "v": "\n\n"
+    },
+    {
+     "t": "color",
+     "color": "green",
+     "body": [
+      {
+       "t": "text",
+       "v": "EL FIN: JUNTOS EN PAZ"
+      }
+     ]
+    },
+    {
+     "t": "text",
+     "v": "\n\n"
+    },
+    {
+     "t": "link",
+     "text": "Jugar de nuevo",
+     "to": "Una vida vikinga"
+    }
+   ]
+  }
+ }
+}

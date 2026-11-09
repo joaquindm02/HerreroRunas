@@ -1,0 +1,391 @@
+extends Node
+## Pruebas automáticas. Ejecutar con:
+##   godot --headless --path . res://tools/pruebas.tscn                 (rápidas, ~1 min)
+##   godot --headless --path . res://tools/pruebas.tscn -- --completo   (todas, ~8 min)
+## Revisa que todos los pasajes se evalúen sin errores, que todos los finales se
+## puedan alcanzar, que cada minijuego se active donde corresponde y que cada
+## minijuego pueda ganarse y perderse.
+
+var errores := 0
+var caminos := {}
+## Escenas por las que el bot debe pasar sí o sí (caminos donde el audio del Twine fallaba)
+const PASAR_POR := ["Calipso", "Por la fuerza", "Atravesar la tormenta", "Sin espada", "Adios Klas",
+		"No gracias Aisha", "Matar a Thorgrim"]
+var caminos_por := {}
+## El bot juega con el tiempo acelerado (fundidos, transiciones y temporizadores)
+const ACELERAR := 5.0
+
+
+func _ready() -> void:
+	await get_tree().process_frame
+	# Las pruebas no deben depender ni ensuciar lo que el jugador ya superó
+	var vistos_previos: Array = Juego.opciones["minijuegos_vistos"].duplicate()
+	Juego.opciones["minijuegos_vistos"] = []
+	_probar_scripts("res://scripts")
+	_probar_retroceso()
+	_probar_pasajes()
+	_recorridos_aleatorios()
+	await _probar_minijuegos()
+	await _probar_escenas()
+	for final in (["El fin", "El fin solitario", "El fin con Aisha"] if "--completo" in OS.get_cmdline_user_args() else ["El fin"]):
+		Juego.opciones["minijuegos_vistos"] = []
+		await _jugar_camino(caminos.get(final, []), final)
+	var completo := "--completo" in OS.get_cmdline_user_args()
+	for clave in (PASAR_POR if completo else []):
+		Juego.opciones["minijuegos_vistos"] = []
+		var c: Array = caminos_por.get(clave, [])
+		await _jugar_camino(c, c[-1] if not c.is_empty() else clave)
+	await _probar_volver_a_decision()
+	Juego.opciones["minijuegos_vistos"] = vistos_previos
+	Juego.guardar_opciones()
+	print("\n==== RESULTADO: %s (%d errores) ====" % ["OK" if errores == 0 else "FALLÓ", errores])
+	get_tree().quit(1 if errores > 0 else 0)
+
+
+func fallo(msg: String) -> void:
+	errores += 1
+	printerr("  [X] " + msg)
+
+
+func _probar_scripts(carpeta: String) -> void:
+	for archivo in DirAccess.get_files_at(carpeta):
+		if archivo.ends_with(".gd"):
+			var s: GDScript = load(carpeta + "/" + archivo)
+			if s == null or not s.can_instantiate():
+				fallo("Script con errores: %s/%s" % [carpeta, archivo])
+	for sub in DirAccess.get_directories_at(carpeta):
+		_probar_scripts(carpeta + "/" + sub)
+
+
+func _probar_pasajes() -> void:
+	print("== Pasajes: %d" % Juego.pasajes.size())
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	for nombre in Juego.pasajes:
+		for intento in 30:
+			Juego.reiniciar()
+			for k in Juego.vars:
+				if Juego.vars[k] is bool:
+					Juego.vars[k] = rng.randf() < 0.5
+				else:
+					Juego.vars[k] = rng.randi_range(0, 6)
+			var r := Juego.evaluar(nombre)
+			if r["paginas"].is_empty():
+				fallo("%s sin texto" % nombre)
+				break
+			if r["links"].is_empty():
+				fallo("%s sin opciones (vars=%s)" % [nombre, Juego.vars])
+				break
+			for l in r["links"]:
+				if not Juego.pasajes.has(l["to"]):
+					fallo("%s -> link roto %s" % [nombre, l["to"]])
+			for pg in r["paginas"]:
+				if "@@" in pg["texto"] or "(if:" in pg["texto"] or "(set:" in pg["texto"] or "[[" in pg["texto"]:
+					fallo("%s: texto sin procesar: %s" % [nombre, pg["texto"].left(60)])
+
+
+func _recorridos_aleatorios() -> void:
+	# Búsqueda exhaustiva: recorre TODOS los caminos posibles de la historia
+	# (estado = pasaje + variables), así que si un final no aparece, es inalcanzable.
+	var finales := {}
+	var visitados := {}
+	var minijuegos_vistos := {}
+	var ejemplo := {}
+	var vistos_estado := {}
+	Juego.reiniciar()
+	var pila := [[Juego.inicio, _foto(), []]]
+	while not pila.is_empty():
+		var item: Array = pila.pop_back()
+		var actual: String = item[0]
+		_restaurar(item[1])
+		var camino: Array = item[2] + [actual]
+		Juego.entrar(actual)
+		var r := Juego.evaluar(actual)
+		var clave := actual + JSON.stringify(Juego.vars)
+		if vistos_estado.has(clave):
+			continue
+		vistos_estado[clave] = true
+		visitados[actual] = true
+		for m in Juego.minijuegos_de(actual, r["paginas"]):
+			minijuegos_vistos["%s@%s" % [actual, m["cfg"].get("antes_de", "")]] = true
+		var tags: Array = Juego.pasajes[actual]["tags"]
+		if "GANAR" in tags or "PERDER" in tags or r["perder"]:
+			finales[actual] = finales.get(actual, 0) + 1
+			if not ejemplo.has(actual) or camino.size() < ejemplo[actual].size():
+				ejemplo[actual] = camino
+			for escena in PASAR_POR:
+				if escena in camino and (not caminos_por.has(escena) or camino.size() < caminos_por[escena].size()):
+					caminos_por[escena] = camino
+			continue
+		var foto := _foto()
+		for l in r["links"]:
+			pila.append([l["to"], foto, camino])
+	print("== Finales (estados distintos que llegan a cada uno, búsqueda exhaustiva de %d estados):" % vistos_estado.size())
+	for f in finales:
+		print("   %5d  %s" % [finales[f], f])
+	caminos = ejemplo
+	if ejemplo.has("El fin"):
+		print("   Camino más corto a 'El fin': %d escenas" % ejemplo["El fin"].size())
+	for nombre in Juego.pasajes:
+		if not visitados.has(nombre):
+			fallo("Pasaje nunca alcanzado: " + nombre)
+		var tags: Array = Juego.pasajes[nombre]["tags"]
+		if ("GANAR" in tags or "PERDER" in tags) and not finales.has(nombre):
+			fallo("Final nunca alcanzado: " + nombre)
+	for cfg in Juego.mundo["minijuegos"]:
+		var k := "%s@%s" % [cfg["pasaje"], cfg.get("antes_de", "")]
+		if not minijuegos_vistos.has(k):
+			fallo("Minijuego nunca activado: " + k)
+		else:
+			print("   minijuego OK: " + k)
+
+
+func _foto() -> Dictionary:
+	return {"vars": Juego.vars.duplicate(true), "inv": Juego.inv.duplicate(),
+			"aliados": Juego.aliados.duplicate(), "inst": Juego.instantaneas.duplicate(true),
+			"hist": Juego.historial.duplicate(), "ult": Juego.ultima_decision}
+
+
+func _restaurar(f: Dictionary) -> void:
+	Juego.vars = f["vars"].duplicate(true)
+	Juego.inv = f["inv"].duplicate()
+	Juego.aliados = f["aliados"].duplicate()
+	Juego.instantaneas = f["inst"].duplicate(true)
+	Juego.historial = f["hist"].duplicate()
+	Juego.ultima_decision = f["ult"]
+
+
+func _probar_minijuegos() -> void:
+	print("== Minijuegos")
+	const Host := preload("res://scripts/minijuegos/host.gd")
+	for cfg in Juego.mundo["minijuegos"]:
+		for resultado in [true, false]:
+			var escena: PackedScene = load(Host.ESCENAS[cfg["juego"]])
+			var j: Minijuego = escena.instantiate()
+			var p: Dictionary = cfg["params"].duplicate(true)
+			p["aliados"] = 4
+			p["vars"] = {"gisela": true}
+			p["lista_aliados"] = ["klas", "gisela", "calipso", "aisha"]
+			j.configurar(p)
+			add_child(j)
+			var obtenido := [null]
+			j.terminado.connect(func(e): obtenido[0] = e)
+			j.texto_controles()
+			j.texto_bonus()
+			j.comenzar()
+			for f in 20:
+				await get_tree().process_frame
+			if resultado:
+				j.ganar("prueba")
+			else:
+				j.perder("prueba")
+			if obtenido[0] != resultado:
+				fallo("%s no emitió terminado(%s)" % [cfg["juego"], resultado])
+			j.queue_free()
+		print("   %s OK" % cfg["juego"])
+	# Simulación real: la tormenta sin tocar nada debería perderse (o terminar)
+	var t: Minijuego = load(Host.ESCENAS["tormenta"]).instantiate()
+	t.configurar({"duracion": 30, "vidas": 3})
+	add_child(t)
+	var fin := [null]
+	t.terminado.connect(func(e): fin[0] = e)
+	t.comenzar()
+	for f in 2400:
+		t._process(1.0 / 60.0)
+		if fin[0] != null:
+			break
+	print("   tormenta simulada sin jugador: terminó=%s" % [fin[0]])
+	if fin[0] == null:
+		fallo("La tormenta nunca terminó")
+	t.queue_free()
+	# Anillos: resolver invirtiendo la lógica
+	var a: Minijuego = load(Host.ESCENAS["anillos"]).instantiate()
+	a.configurar({"anillos": 3, "mezcla": 6})
+	add_child(a)
+	var fin2 := [null]
+	a.terminado.connect(func(e): fin2[0] = e)
+	a.comenzar()
+	for i in a.n_anillos:
+		var guard := 0
+		while a.pos[i] != 0 and guard < 20:
+			a._girar(i, -1)
+			guard += 1
+	if fin2[0] != true:
+		fallo("Anillos no se pudo resolver de afuera hacia adentro (pos=%s)" % [a.pos])
+	else:
+		print("   anillos resuelto en %d movimientos" % a.movimientos)
+	a.queue_free()
+
+
+func _probar_escenas() -> void:
+	print("== Escenas")
+	for ruta in ["res://scenes/titulo.tscn", "res://scenes/novela.tscn"]:
+		var e: Node = load(ruta).instantiate()
+		Juego.reiniciar()
+		add_child(e)
+		for f in 30:
+			await get_tree().process_frame
+		e.queue_free()
+		await get_tree().process_frame
+		print("   %s OK" % ruta)
+	var inv := preload("res://scripts/ui/inventario.gd").new()
+	add_child(inv)
+	await get_tree().process_frame
+	inv.queue_free()
+	var pausa := preload("res://scripts/ui/pausa.gd").new()
+	add_child(pausa)
+	await get_tree().process_frame
+	pausa.cerrar()
+	pausa.queue_free()
+	print("   overlays OK")
+
+
+## Juega dentro de la novela visual real siguiendo un camino: avanza el texto,
+## supera cada minijuego que aparezca y elige la opción que lleva al siguiente pasaje.
+func _jugar_camino(camino: Array, final: String) -> void:
+	if camino.is_empty():
+		fallo("Sin camino para " + final)
+		return
+	Juego.reiniciar()
+	Engine.time_scale = ACELERAR
+	var nov: Node = load("res://scenes/novela.tscn").instantiate()
+	add_child(nov)
+	var minijuegos := 0
+	var i := 0
+	var llegada := 0
+	var revisado := ""
+	var limite := Time.get_ticks_msec() + 240000
+	while Time.get_ticks_msec() < limite:
+		await get_tree().process_frame
+		if nov.pasaje != camino[i]:
+			continue
+		if revisado != nov.pasaje + str(i) and llegada == 0:
+			llegada = Time.get_ticks_msec()
+		var host: Node = null
+		for h in nov.capa.get_children():
+			if h.has_signal("completado"):
+				host = h
+		if host != null:
+			llegada = 0
+			if host.juego and not host.juego.activo and host._panel.visible:
+				if host._titulo.text == "¡Lo lograste!":
+					host._salir()
+				else:
+					host._empezar()
+			elif host.juego and host.juego.activo:
+				host.juego.ganar("bot")
+				minijuegos += 1
+			continue
+		if nov.ocupado:
+			continue
+		# Revisar el audio 1,6 s después de llegar (cuando terminaron los fundidos)
+		if revisado != nov.pasaje + str(i):
+			if Time.get_ticks_msec() - llegada < 1600 / ACELERAR:
+				continue
+			_revisar_audio(nov)
+			revisado = nov.pasaje + str(i)
+			llegada = 0
+		if nov.indice < nov.paginas.size() or nov.escribiendo:
+			nov.avanzar()
+			continue
+		if nov.opciones.get_child_count() == 0:
+			continue
+		if i == camino.size() - 1:
+			break
+		var siguiente: String = camino[i + 1]
+		var elegido := false
+		for l in nov.links:
+			if l["to"] == siguiente:
+				nov._elegir(siguiente)
+				elegido = true
+				break
+		if not elegido:
+			fallo("En '%s' no hay opción hacia '%s'" % [camino[i], siguiente])
+			break
+		i += 1
+	if nov.pasaje == final and i == camino.size() - 1:
+		print("   Jugado en la novela hasta '%s': %d escenas, %d minijuegos superados" % [final, camino.size(), minijuegos])
+	else:
+		fallo("El bot quedó en '%s' (paso %d de %d) camino a '%s'" % [nov.pasaje, i, camino.size(), final])
+	Engine.time_scale = 1.0
+	nov.queue_free()
+	await get_tree().process_frame
+
+
+func _revisar_audio(nov: Node) -> void:
+	var esperado := {}
+	if not nov.datos["perder"]:
+		var a := Juego.audio_de(nov.pasaje)
+		if a["musica"] != "":
+			esperado[a["musica"]] = true
+		for k in a["ambiente"]:
+			esperado[k] = true
+	var sonando := {}
+	for archivo in Audio._loops:
+		if Audio.sonando(archivo):
+			sonando[archivo] = true
+	if esperado.keys().size() != sonando.keys().size() or not esperado.keys().all(func(k): return sonando.has(k)):
+		fallo("Audio en '%s': esperaba %s, suena %s" % [nov.pasaje, esperado.keys(), sonando.keys()])
+
+
+## "Volver a Italia con Ottavio" (y cualquier vuelta atrás) debe olvidar lo posterior
+func _probar_retroceso() -> void:
+	Juego.reiniciar()
+	for n in [Juego.inicio, "La mesa de Ottavio", "Un plato roto", "Calipso", "Las hierbas de Calipso",
+			"El temple", "PERDER - Acero quebradizo", "La mesa de Ottavio", "Ottavio se une", "Calipso",
+			"Las hierbas de Calipso", "El temple"]:
+		Juego.entrar(n)
+		Juego.evaluar(n)
+	if Juego.vars["ottavio"] != true:
+		fallo("Volver a Italia: Ottavio se pierde al rehacer el camino")
+	elif not "receta" in Juego.inv:
+		fallo("Volver a Italia: falta la receta de Ottavio")
+	else:
+		print("== Retroceso OK: al volver a Italia, Ottavio sigue en el grupo al llegar a la forja")
+
+
+## En una derrota, el botón "Volver a la última decisión" debe llevar a esa decisión
+## con el estado de ese momento, y el audio de la escena debe volver.
+func _probar_volver_a_decision() -> void:
+	var camino: Array = caminos.get("PERDER - El último vikingo", [])
+	Juego.opciones["minijuegos_vistos"] = []
+	Juego.reiniciar()
+	var nov: Node = load("res://scenes/novela.tscn").instantiate()
+	add_child(nov)
+	await get_tree().process_frame
+	# Saltar directo a la decisión anterior a la derrota, recorriendo el camino en datos
+	for n in camino.slice(0, camino.size() - 1):
+		Juego.entrar(n)
+		var r := Juego.evaluar(n)
+		if not r["perder"] and r["links"].size() >= 2:
+			Juego.ultima_decision = n
+	var decision := Juego.ultima_decision
+	var aliados_antes := Juego.numero_companeros()
+	nov.ir_a(camino[-1])
+	var limite := Time.get_ticks_msec() + 30000
+	var boton: Button = null
+	while Time.get_ticks_msec() < limite and boton == null:
+		await get_tree().process_frame
+		if not nov.ocupado and (nov.indice < nov.paginas.size() or nov.escribiendo):
+			nov.avanzar()
+		for b in nov.opciones.get_children():
+			if b is Button and b.text.contains("Volver a la última decisión"):
+				boton = b
+	if boton == null:
+		fallo("No apareció «Volver a la última decisión» en " + camino[-1])
+		nov.queue_free()
+		return
+	var guardado := Juego._leer_json(Juego.RUTA_GUARDADO)
+	if guardado.get("pasaje") != decision:
+		fallo("En la derrota se guardó '%s' en vez de la última decisión '%s'" % [guardado.get("pasaje"), decision])
+	boton.pressed.emit()
+	await get_tree().create_timer(2.0).timeout
+	if nov.pasaje != decision:
+		fallo("El botón llevó a '%s' en vez de '%s'" % [nov.pasaje, decision])
+	elif Juego.numero_companeros() != aliados_antes:
+		fallo("Al volver a la decisión cambió el número de aliados")
+	else:
+		_revisar_audio(nov)
+		print("   Derrota '%s' -> «Volver a la última decisión» -> '%s' OK" % [camino[-1], decision])
+	nov.queue_free()
+	await get_tree().process_frame
