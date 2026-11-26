@@ -22,6 +22,7 @@ computadores modestos y se puede exportar a la web para itch.io.
 | Elegir una opción | Clic o teclas 1, 2, 3… |
 | Inventario | I |
 | Menú (volumen, velocidad del texto, pantalla completa) | Esc |
+| Pantalla completa (en cualquier momento) | F11 o Alt+Enter, o la casilla en *Opciones* (portada) y en el menú Esc |
 | Minijuegos | Se explican en la pantalla de introducción de cada uno |
 | Ganar un minijuego al instante (solo al probar desde el editor) | F9 |
 
@@ -84,6 +85,15 @@ Las derrotas quedan en silencio después del golpe de `boom.mp3`.
 de los archivos. Venían muy dispares: las olas y el bosque estaban ~30 dB más bajos
 que la forja y la batalla. Si agregan un audio nuevo, conviene medirlo con
 `ffmpeg -i archivo.mp3 -af volumedetect -f null -` y ajustar su ganancia ahí.
+
+## Pantalla completa
+
+- La casilla del menú muestra el estado **real** de la ventana: si el jugador sale con
+  Esc del navegador o con el botón verde de macOS, se desmarca sola.
+- En la **web** el navegador solo deja entrar a pantalla completa justo después de un clic
+  o una tecla, así que la preferencia no se restaura al abrir el juego (en escritorio sí).
+- En itch.io hay que marcar *Fullscreen button* en la configuración del embed, o el
+  iframe no permite pantalla completa.
 
 ## Volver atrás y guardado
 

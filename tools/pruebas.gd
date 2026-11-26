@@ -237,7 +237,33 @@ func _probar_escenas() -> void:
 	await get_tree().process_frame
 	pausa.cerrar()
 	pausa.queue_free()
+	await _probar_pantalla_completa()
 	print("   overlays OK")
+
+
+## La casilla de pantalla completa debe seguir al estado real de la ventana
+## (en headless la ventana no cambia de modo: eso se prueba con una ventana real).
+func _probar_pantalla_completa() -> void:
+	var titulo: Node = load("res://scenes/titulo.tscn").instantiate()
+	add_child(titulo)
+	await get_tree().process_frame
+	titulo._opciones()
+	await get_tree().process_frame
+	var casillas := titulo.find_children("*", "CheckBox", true, false)
+	if casillas.size() != 1:
+		fallo("Opciones de la portada: se esperaba 1 casilla de pantalla completa, hay %d" % casillas.size())
+	else:
+		var c: CheckBox = casillas[0]
+		Juego.pantalla_completa_cambiada.emit(true)
+		if not c.button_pressed:
+			fallo("La casilla de pantalla completa no sigue a la señal (activar)")
+		Juego.pantalla_completa_cambiada.emit(false)
+		if c.button_pressed:
+			fallo("La casilla de pantalla completa no sigue a la señal (salir con Esc del navegador)")
+	titulo.queue_free()
+	await get_tree().process_frame
+	# El panel ya no existe: la señal no debe fallar al emitirse
+	Juego.pantalla_completa_cambiada.emit(Juego.es_pantalla_completa())
 
 
 ## Juega dentro de la novela visual real siguiendo un camino: avanza el texto,
