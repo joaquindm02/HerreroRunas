@@ -159,10 +159,12 @@ func _probar_minijuegos() -> void:
 	print("== Minijuegos")
 	const Host := preload("res://scripts/minijuegos/host.gd")
 	for cfg in Juego.mundo["minijuegos"]:
-		for resultado in [true, false]:
+		_probar_claves_dificultad(cfg, Host)
+		for combinacion in [[true, "facil"], [false, "facil"], [true, "normal"], [false, "normal"], [true, "dificil"], [false, "dificil"]]:
+			var resultado: bool = combinacion[0]
 			var escena: PackedScene = load(Host.ESCENAS[cfg["juego"]])
 			var j: Minijuego = escena.instantiate()
-			var p: Dictionary = cfg["params"].duplicate(true)
+			var p: Dictionary = Juego.params_minijuego(cfg, combinacion[1])
 			p["aliados"] = 4
 			p["vars"] = {"gisela": true}
 			p["lista_aliados"] = ["klas", "gisela", "calipso", "aisha"]
@@ -180,41 +182,246 @@ func _probar_minijuegos() -> void:
 			else:
 				j.perder("prueba")
 			if obtenido[0] != resultado:
-				fallo("%s no emitió terminado(%s)" % [cfg["juego"], resultado])
+				fallo("%s (%s) no emitió terminado(%s)" % [cfg["juego"], combinacion[1], resultado])
 			j.queue_free()
 		print("   %s OK" % cfg["juego"])
-	# Simulación real: la tormenta sin tocar nada debería perderse (o terminar)
-	var t: Minijuego = load(Host.ESCENAS["tormenta"]).instantiate()
-	t.configurar({"duracion": 30, "vidas": 3})
-	add_child(t)
-	var fin := [null]
-	t.terminado.connect(func(e): fin[0] = e)
-	t.comenzar()
-	for f in 2400:
-		t._process(1.0 / 60.0)
-		if fin[0] != null:
+	var cfg_tormenta: Dictionary = Juego.mundo["minijuegos"].filter(func(c): return c["juego"] == "tormenta")[0]
+	var cfg_anillos: Dictionary = Juego.mundo["minijuegos"].filter(func(c): return c["juego"] == "anillos")[0]
+	for nivel in Juego.DIFICULTADES:
+		# Simulación real: la tormenta sin tocar nada debería perderse (o terminar)
+		var t: Minijuego = load(Host.ESCENAS["tormenta"]).instantiate()
+		var pt := Juego.params_minijuego(cfg_tormenta, nivel)
+		t.configurar(pt)
+		add_child(t)
+		var fin := [null]
+		t.terminado.connect(func(e): fin[0] = e)
+		t.comenzar()
+		for f in int(pt["duracion"]) * 60 + 600:
+			t._process(1.0 / 60.0)
+			if fin[0] != null:
+				break
+		print("   tormenta (%s) simulada sin jugador: terminó=%s" % [nivel, fin[0]])
+		if fin[0] == null:
+			fallo("La tormenta (%s) nunca terminó" % nivel)
+		t.queue_free()
+		# Anillos: resolver invirtiendo la lógica (en Difícil son 4 anillos)
+		var a: Minijuego = load(Host.ESCENAS["anillos"]).instantiate()
+		a.configurar(Juego.params_minijuego(cfg_anillos, nivel))
+		add_child(a)
+		var fin2 := [null]
+		a.terminado.connect(func(e): fin2[0] = e)
+		a.comenzar()
+		for i in a.n_anillos:
+			var guard := 0
+			while a.pos[i] != 0 and guard < 20:
+				a._girar(i, -1)
+				guard += 1
+		if fin2[0] != true:
+			fallo("Anillos (%s) no se pudo resolver de afuera hacia adentro (pos=%s)" % [nivel, a.pos])
+		else:
+			print("   anillos (%s, %d anillos) resuelto en %d movimientos" % [nivel, a.n_anillos, a.movimientos])
+		a.queue_free()
+	await _probar_cambio_dificultad(Host)
+	await _probar_minijuegos_nuevos(Host)
+
+
+func _cfg_de(pasaje: String) -> Dictionary:
+	return Juego.mundo["minijuegos"].filter(func(c): return c["pasaje"] == pasaje)[0]
+
+
+func _crear(Host: Script, cfg: Dictionary, nivel: String, extra := {}) -> Minijuego:
+	var j: Minijuego = load(Host.ESCENAS[cfg["juego"]]).instantiate()
+	var p := Juego.params_minijuego(cfg, nivel)
+	p.merge(extra, true)
+	j.configurar(p)
+	add_child(j)
+	j.terminado.connect(func(e): j.set_meta("fin", e))
+	j.comenzar()
+	return j
+
+
+## Resultado del minijuego: true / false, o null si todavía no termina
+func _fin(j: Node) -> Variant:
+	return j.get_meta("fin") if j.has_meta("fin") else null
+
+
+func _avanzar(j: Minijuego, segundos: float) -> void:
+	for f in int(segundos * 60):
+		j._process(1.0 / 60.0)
+		if _fin(j) != null:
+			return
+
+
+## Los minijuegos nuevos se juegan de verdad (sin llamar a ganar()) en cada dificultad.
+func _probar_minijuegos_nuevos(Host: Script) -> void:
+	for nivel in Juego.DIFICULTADES:
+		# La visión: repetir la secuencia correcta en cada ronda gana
+		var v := _crear(Host, _cfg_de("En busca de la verdad"), nivel)
+		var guarda := 0
+		while _fin(v) == null and guarda < 200:
+			guarda += 1
+			_avanzar(v, 0.25)
+			if v.estado == "turno":
+				for k in v._largo():
+					v._elegir(v.secuencia[k])
+		if _fin(v) != true:
+			fallo("La visión (%s) no se gana repitiendo la secuencia (ronda %d)" % [nivel, v.ronda])
+		v.queue_free()
+		# La visión: equivocarse siempre pierde
+		v = _crear(Host, _cfg_de("En busca de la verdad"), nivel)
+		guarda = 0
+		while _fin(v) == null and guarda < 200:
+			guarda += 1
+			_avanzar(v, 0.25)
+			if v.estado == "turno":
+				v._elegir((v.secuencia[0] + 1) % v.n_runas)
+		if _fin(v) != false:
+			fallo("La visión (%s) no se pierde al equivocarse" % nivel)
+		v.queue_free()
+
+		# El sendero: seguir a Gisela gana; salirse del camino cuesta una vida
+		var sd := _crear(Host, _cfg_de("Sin espada"), nivel)
+		var vidas_ini: int = sd.vidas
+		var fuera: Vector2i = sd.jugador + Vector2i.LEFT
+		if fuera in sd.camino:
+			fuera = sd.jugador + Vector2i.RIGHT
+		if not fuera in sd.camino and fuera.x >= 0 and fuera.x < sd.columnas:
+			sd._mover(fuera - sd.jugador)
+			if sd.vidas != vidas_ini - 1:
+				fallo("El sendero (%s): pisar fuera del camino no quitó una vida" % nivel)
+		guarda = 0
+		while _fin(sd) == null and guarda < 400:
+			guarda += 1
+			_avanzar(sd, 0.2)
+			var i: int = sd.camino.find(sd.jugador)
+			if i < sd.gisela:
+				sd._mover(sd.camino[i + 1] - sd.jugador)
+		if _fin(sd) != true:
+			fallo("El sendero (%s) no se gana siguiendo las huellas" % nivel)
+		sd.queue_free()
+
+		# Los lobos: sin hacer nada, la manada termina alcanzándote
+		var lb := _crear(Host, _cfg_de("Con espada"), nivel)
+		_avanzar(lb, 120)
+		if _fin(lb) != false:
+			fallo("Los lobos (%s): quedarse quieto debería perder (fin=%s)" % [nivel, _fin(lb)])
+		lb.queue_free()
+		# ... y derrotando a cada lobo que aparece se gana
+		lb = _crear(Host, _cfg_de("Con espada"), nivel)
+		guarda = 0
+		while _fin(lb) == null and guarda < 2000:
+			guarda += 1
+			_avanzar(lb, 0.1)
+			if not lb.enemigos.is_empty() and lb.activo:
+				lb._derrotar(lb.enemigos[0])
+		if _fin(lb) != true:
+			fallo("Los lobos (%s) no se ganan derrotando a todos" % nivel)
+		lb.queue_free()
+		# Defensa: solo con los aliados (sin hacer nada), ¿alcanza?
+		for aliados in [["gisela"], ["klas", "gisela", "ottavio", "calipso", "hakan", "aisha"]]:
+			var df := _crear(Host, _cfg_de("Todos para uno y uno para todos"), nivel, {"lista_aliados": aliados})
+			_avanzar(df, 180)
+			print("   defensa (%s) sin tocar nada, %d aliado(s): %s, %d/%d derrotados" % [nivel, aliados.size(),
+					"gana" if _fin(df) == true else "pierde", df.derrotados, df.total])
+			if _fin(df) == true:
+				fallo("La defensa (%s) se gana sola con %d aliados: el jugador no hizo nada" % [nivel, aliados.size()])
+			df.queue_free()
+
+		# Las palabras: dar vuelta los pares correctos gana
+		var pl := _crear(Host, _cfg_de("Las palabras de Hakan"), nivel)
+		_avanzar(pl, pl.vistazo + 0.1)
+		var pares := {}
+		for k in pl.cartas.size():
+			pares[pl.cartas[k]["runa"]] = pares.get(pl.cartas[k]["runa"], []) + [k]
+		for runa in pares:
+			pl._dar_vuelta(pares[runa][0])
+			pl._dar_vuelta(pares[runa][1])
+		if _fin(pl) != true:
+			fallo("Las palabras (%s) no se ganan formando los pares" % nivel)
+		pl.queue_free()
+		# ... y fallar siempre pierde (si hay límite de intentos)
+		pl = _crear(Host, _cfg_de("Las palabras de Hakan"), nivel)
+		if pl.intentos_max > 0:
+			_avanzar(pl, pl.vistazo + 0.1)
+			guarda = 0
+			while _fin(pl) == null and guarda < 100:
+				guarda += 1
+				var a := 0
+				var b := 1
+				while pl.cartas[a]["runa"] == pl.cartas[b]["runa"]:
+					b += 1
+				pl._dar_vuelta(a)
+				pl._dar_vuelta(b)
+				_avanzar(pl, pl.mostrar + 0.1)
+			if _fin(pl) != false:
+				fallo("Las palabras (%s) no se pierden al agotar los intentos" % nivel)
+		pl.queue_free()
+	print("   minijuegos nuevos jugados de verdad OK")
+
+
+## Fácil debe ser exactamente el juego original, y cada clave de "dificultad"
+## en mundo.json debe leerla el script del minijuego (atrapa errores de tipeo).
+func _probar_claves_dificultad(cfg: Dictionary, Host: Script) -> void:
+	var facil := Juego.params_minijuego(cfg, "facil")
+	facil.erase("dificultad")
+	if facil != cfg["params"]:
+		fallo("%s: Fácil no es igual a los params originales" % Juego.id_minijuego(cfg))
+	var nodo: Node = (load(Host.ESCENAS[cfg["juego"]]) as PackedScene).instantiate()
+	var fuente: String = nodo.get_script().source_code
+	nodo.free()
+	for nivel in ["normal", "dificil"]:
+		var extra: Dictionary = cfg.get("dificultad", {}).get(nivel, {})
+		if extra.is_empty():
+			fallo("%s sin valores para %s" % [Juego.id_minijuego(cfg), nivel])
+		for k in extra:
+			if not ('param("%s"' % k) in fuente and not ('params.get("%s"' % k) in fuente:
+				fallo("%s: el parámetro '%s' (%s) no lo usa %s.gd" % [Juego.id_minijuego(cfg), k, nivel, cfg["juego"]])
+
+
+## Bajar la dificultad en un minijuego: recalcula params sin arrastrar valores
+## del nivel anterior (p. ej. las fintas de Difícil) y conserva los de la partida.
+func _probar_cambio_dificultad(Host: Script) -> void:
+	var previa := Juego.dificultad()
+	var cfg: Dictionary = Juego.mundo["minijuegos"].filter(func(c): return c["pasaje"] == "El duelo")[0]
+	Juego.poner_dificultad("dificil")
+	var host: Control = Host.new()
+	add_child(host)
+	var p := Juego.params_minijuego(cfg)
+	p["aliados"] = 3
+	p["lista_aliados"] = ["klas"]
+	host.iniciar(cfg["juego"], p, cfg)
+	if not host._texto_intro().contains("Difícil"):
+		fallo("La introducción no muestra la dificultad")
+	if host._dificultad_menor() != "normal":
+		fallo("Desde Difícil se debería ofrecer bajar a Normal")
+	# Cambiarla en el menú Esc con la introducción abierta
+	Juego.poner_dificultad("facil")
+	await get_tree().process_frame
+	if host.params.has("fintas") or host.params.get("dificultad") != "facil":
+		fallo("Al bajar a Fácil quedaron parámetros de Difícil: %s" % [host.params])
+	if host.params.get("aliados") != 3 or host.params.get("lista_aliados") != ["klas"]:
+		fallo("Al cambiar la dificultad se perdieron los datos de la partida")
+	if host.juego.fintas != 0.0:
+		fallo("El combate siguió con fintas después de bajar a Fácil")
+	if host._dificultad_menor() != "":
+		fallo("En Fácil no se debería ofrecer bajar")
+	host.queue_free()
+	Juego.opciones["dificultad"] = previa
+	# Finta: con fintas = 1 la dirección del golpe debe cambiar a mitad del aviso
+	var c: Minijuego = load(Host.ESCENAS["combate"]).instantiate()
+	c.configurar({"modo": "duelo", "fintas": 1.0})
+	add_child(c)
+	c.comenzar()
+	c._nuevo_ataque()
+	var dir_inicial: String = c._dir
+	for f in 60:
+		c._process(1.0 / 60.0)
+		if c._t > c.duracion_aviso * 0.5:
 			break
-	print("   tormenta simulada sin jugador: terminó=%s" % [fin[0]])
-	if fin[0] == null:
-		fallo("La tormenta nunca terminó")
-	t.queue_free()
-	# Anillos: resolver invirtiendo la lógica
-	var a: Minijuego = load(Host.ESCENAS["anillos"]).instantiate()
-	a.configurar({"anillos": 3, "mezcla": 6})
-	add_child(a)
-	var fin2 := [null]
-	a.terminado.connect(func(e): fin2[0] = e)
-	a.comenzar()
-	for i in a.n_anillos:
-		var guard := 0
-		while a.pos[i] != 0 and guard < 20:
-			a._girar(i, -1)
-			guard += 1
-	if fin2[0] != true:
-		fallo("Anillos no se pudo resolver de afuera hacia adentro (pos=%s)" % [a.pos])
-	else:
-		print("   anillos resuelto en %d movimientos" % a.movimientos)
-	a.queue_free()
+	if c._dir == dir_inicial or c._dir == "":
+		fallo("La finta no cambió la dirección del golpe")
+	c.queue_free()
+	print("   cambio de dificultad y fintas OK")
 
 
 func _probar_escenas() -> void:
@@ -237,7 +444,39 @@ func _probar_escenas() -> void:
 	await get_tree().process_frame
 	pausa.cerrar()
 	pausa.queue_free()
+	await _probar_pantalla_completa()
 	print("   overlays OK")
+
+
+## La casilla de pantalla completa debe seguir al estado real de la ventana
+## (en headless la ventana no cambia de modo: eso se prueba con una ventana real).
+func _probar_pantalla_completa() -> void:
+	var titulo: Node = load("res://scenes/titulo.tscn").instantiate()
+	add_child(titulo)
+	await get_tree().process_frame
+	titulo._nueva()
+	await get_tree().process_frame
+	if titulo._overlay == null or titulo._overlay.find_children("*", "Button", true, false).size() != 4:
+		fallo("«Nueva partida» debería mostrar 3 dificultades y Volver")
+	titulo._overlay.cerrar()
+	await get_tree().process_frame
+	titulo._opciones()
+	await get_tree().process_frame
+	var casillas := titulo.find_children("*", "CheckBox", true, false)
+	if casillas.size() != 1:
+		fallo("Opciones de la portada: se esperaba 1 casilla de pantalla completa, hay %d" % casillas.size())
+	else:
+		var c: CheckBox = casillas[0]
+		Juego.pantalla_completa_cambiada.emit(true)
+		if not c.button_pressed:
+			fallo("La casilla de pantalla completa no sigue a la señal (activar)")
+		Juego.pantalla_completa_cambiada.emit(false)
+		if c.button_pressed:
+			fallo("La casilla de pantalla completa no sigue a la señal (salir con Esc del navegador)")
+	titulo.queue_free()
+	await get_tree().process_frame
+	# El panel ya no existe: la señal no debe fallar al emitirse
+	Juego.pantalla_completa_cambiada.emit(Juego.es_pantalla_completa())
 
 
 ## Juega dentro de la novela visual real siguiendo un camino: avanza el texto,

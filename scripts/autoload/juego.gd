@@ -35,7 +35,18 @@ var ultima_decision := ""
 
 # --- opciones
 var opciones := {"musica": 0.8, "efectos": 0.9, "pantalla_completa": false, "velocidad_texto": 55.0,
-		"minijuegos_vistos": []}
+		"minijuegos_vistos": [], "dificultad": "facil"}
+
+## Dificultad de los minijuegos. "facil" es el juego original; "normal" y
+## "dificil" cambian los parámetros según la sección "dificultad" de cada
+## minijuego en data/mundo.json.
+const DIFICULTADES := ["facil", "normal", "dificil"]
+const NOMBRES_DIFICULTAD := {"facil": "Fácil", "normal": "Normal", "dificil": "Difícil"}
+const DESC_DIFICULTAD := {
+	"facil": "Para disfrutar la historia. Minijuegos tranquilos y con mucha ayuda.",
+	"normal": "Un desafío justo: menos margen de error y pistas más tardías.",
+	"dificil": "Para manos de herrero: rápido, preciso y casi sin ayuda.",
+}
 
 var _cache_expr: Dictionary = {}
 
@@ -46,6 +57,7 @@ func _ready() -> void:
 	pasajes = historia.get("pasajes", {})
 	inicio = historia.get("inicio", "")
 	_cargar_opciones()
+	_restaurar_pantalla_completa()
 	reiniciar()
 
 
@@ -252,6 +264,32 @@ func minijuegos_de(nombre: String, paginas: Array) -> Array:
 	return lista
 
 
+func dificultad() -> String:
+	var d: String = opciones.get("dificultad", "facil")
+	return d if d in DIFICULTADES else "facil"
+
+
+signal dificultad_cambiada(nivel: String)
+
+
+func poner_dificultad(d: String) -> void:
+	if d in DIFICULTADES and d != dificultad():
+		opciones["dificultad"] = d
+		guardar_opciones()
+		dificultad_cambiada.emit(d)
+
+
+## Parámetros de un minijuego para la dificultad actual (o la indicada):
+## los de "params" con los de "dificultad" -> nivel encima.
+func params_minijuego(cfg: Dictionary, nivel := "") -> Dictionary:
+	if nivel == "":
+		nivel = dificultad()
+	var p: Dictionary = cfg.get("params", {}).duplicate(true)
+	p.merge(cfg.get("dificultad", {}).get(nivel, {}).duplicate(true), true)
+	p["dificultad"] = nivel
+	return p
+
+
 func id_minijuego(cfg: Dictionary) -> String:
 	return "%s@%s" % [cfg.get("pasaje", ""), cfg.get("juego", "")]
 
@@ -377,11 +415,10 @@ func _cargar_opciones() -> void:
 	aplicar_opciones()
 
 
+## Aplica volúmenes. La pantalla completa va aparte (ver poner_pantalla_completa):
+## si se aplicara aquí, mover un deslizador de volumen volvía a pedir pantalla
+## completa aunque el jugador hubiera salido con Esc.
 func aplicar_opciones() -> void:
-	if opciones["pantalla_completa"]:
-		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
-	elif DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN:
-		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
 	Audio.aplicar_volumenes(opciones["musica"], opciones["efectos"])
 
 
@@ -389,3 +426,76 @@ func guardar_opciones() -> void:
 	var f := FileAccess.open(RUTA_OPCIONES, FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify(opciones))
+
+
+# ============================================================ pantalla completa
+#
+# La ventana real manda: el jugador puede salir de pantalla completa por fuera
+# del juego (Esc en el navegador, el botón verde en macOS...). Por eso la casilla
+# del menú refleja es_pantalla_completa() y se actualiza con la señal, en vez de
+# confiar en lo guardado en opciones.
+#
+# En la web, el navegador solo permite entrar a pantalla completa justo después
+# de un clic o una tecla. Por eso allí no se restaura al abrir el juego.
+
+signal pantalla_completa_cambiada(activa: bool)
+
+var _ultima_pantalla_completa := false
+
+
+func es_pantalla_completa() -> bool:
+	var m := DisplayServer.window_get_mode()
+	return m == DisplayServer.WINDOW_MODE_FULLSCREEN or m == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN
+
+
+func poner_pantalla_completa(activa: bool) -> void:
+	opciones["pantalla_completa"] = activa
+	guardar_opciones()
+	if activa != es_pantalla_completa():
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if activa else DisplayServer.WINDOW_MODE_WINDOWED)
+	_revisar_ventana()
+
+
+func alternar_pantalla_completa() -> void:
+	poner_pantalla_completa(not es_pantalla_completa())
+
+
+func _restaurar_pantalla_completa() -> void:
+	_ultima_pantalla_completa = es_pantalla_completa()
+	# No basta con la señal size_changed: en macOS la transición es animada y con
+	# el stretch canvas_items a veces no avisa al salir. Se revisa unas veces por segundo.
+	var t := Timer.new()
+	t.wait_time = 0.25
+	t.autostart = true
+	t.process_mode = Node.PROCESS_MODE_ALWAYS   # también con el juego en pausa
+	t.timeout.connect(_revisar_ventana)
+	add_child(t)
+	if OS.has_feature("web"):
+		return
+	if opciones["pantalla_completa"] and not es_pantalla_completa():
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+		_revisar_ventana()
+
+
+## Detecta si se entró o salió de pantalla completa (por el juego o por fuera)
+## y avisa a la casilla del menú.
+func _revisar_ventana() -> void:
+	var activa := es_pantalla_completa()
+	if activa == _ultima_pantalla_completa:
+		return
+	_ultima_pantalla_completa = activa
+	if not OS.has_feature("web") and opciones["pantalla_completa"] != activa:
+		opciones["pantalla_completa"] = activa
+		guardar_opciones()
+	pantalla_completa_cambiada.emit(activa)
+
+
+## F11 o Alt+Enter en cualquier parte del juego (también en minijuegos y menús).
+func _input(event: InputEvent) -> void:
+	if not (event is InputEventKey and event.pressed and not event.echo):
+		return
+	var k: Key = event.keycode
+	if k == KEY_F11 or (event.alt_pressed and k in [KEY_ENTER, KEY_KP_ENTER]):
+		alternar_pantalla_completa()
+		get_viewport().set_input_as_handled()
+

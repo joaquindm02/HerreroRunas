@@ -22,6 +22,7 @@ computadores modestos y se puede exportar a la web para itch.io.
 | Elegir una opción | Clic o teclas 1, 2, 3… |
 | Inventario | I |
 | Menú (volumen, velocidad del texto, pantalla completa) | Esc |
+| Pantalla completa (en cualquier momento) | F11 o Alt+Enter, o la casilla en *Opciones* (portada) y en el menú Esc |
 | Minijuegos | Se explican en la pantalla de introducción de cada uno |
 | Ganar un minijuego al instante (solo al probar desde el editor) | F9 |
 
@@ -35,11 +36,53 @@ Los aliados que reúnes dan ventajas en algunos.
 | Minijuego | Mecánica | Dónde aparece | Ventaja por aliados |
 |---|---|---|---|
 | **Forja** | Golpear cuando el indicador pasa por la zona dorada | *Una vida vikinga* (tutorial) y *El temple* (espada maestra) | Cada compañero amplía la zona dorada de la espada maestra |
-| **Tormenta** | Esquivar rocas y olas con el barco | *Atravesar la tormenta* | — |
+| **La visión** | Memoria de secuencia: repetir el orden en que se encienden las piedras rúnicas | *En busca de la verdad* (le cuentas el sueño a Ralf) | — |
+| **Tormenta** | Esquivar rocas y olas con el barco | *Atravesar la tormenta* y *Las estrellas de Klas* (el mar del Ragnarök) | — |
+| **El sendero** | Seguir las huellas de Gisela antes de que se borren; fuera del camino hay trampas | *Sin espada* | — |
+| **Los lobos** | Hacer clic sobre los enemigos antes de que te alcancen | *Con espada* (la manada) y *Todos para uno y uno para todos* (defender la aldea) | En la manada ayuda Thorgrim; en la defensa **cada compañero derriba enemigos** |
+| **Las palabras** | Memorice de runas: al formar un par, Hakan dice qué letra es | *Las palabras de Hakan* | — |
 | **Estrella polar** | Encontrar la única estrella que no gira; si tardas aparecen estelas como pista | *Aceptar la ayuda de Klas* | — |
 | **Infusión** | Elegir 3 hierbas según las pistas de Calipso y luego mantener el fuego bajo | *Las hierbas de Calipso* | — |
 | **Mecanismo** | Alinear anillos rúnicos acoplados (girar uno arrastra a otro) | *El último acertijo* (Aisha) y *No gracias Aisha* (Calipso) | Aisha muestra qué anillos están unidos |
 | **Combate** | Presionar la flecha indicada cuando el anillo llega al centro | *Entre las cenizas* (huida hacia Aisha) y *El duelo* | Gisela detiene golpes con sus flechas; en el duelo cada compañero da más tiempo de reacción |
+
+### Dificultad
+
+El jugador elige **Fácil**, **Normal** o **Difícil** al empezar una nueva partida, y puede
+cambiarla en *Opciones* (portada) o en el menú Esc, incluso con la introducción de un
+minijuego abierta. Es una opción global (se guarda en `user://opciones.json`).
+
+- **Fácil** es el juego original: usa `params` tal cual.
+- **Normal** y **Difícil** usan la sección `dificultad` de cada minijuego en `mundo.json`,
+  cuyos valores reemplazan a los de `params`:
+
+  ```json
+  "params": {"golpes": 6, "velocidad": 0.85, "zona": 0.22, "fallos": 4},
+  "dificultad": {
+    "normal": {"golpes": 7, "velocidad": 0.95, "zona": 0.18},
+    "dificil": {"golpes": 8, "velocidad": 1.1, "zona": 0.14, "fallos": 3}
+  }
+  ```
+- Después de 3 derrotas seguidas en un minijuego, la pantalla de reintento ofrece
+  **«Bajar a …»** un nivel de dificultad.
+
+Parámetros que se pueden ajustar (los comentarios al inicio de cada script los explican):
+
+| Minijuego | Parámetros |
+|---|---|
+| Forja | `golpes`, `velocidad`, `zona`, `fallos`, `bono_por_aliado`, `aceleracion` |
+| Tormenta | `duracion`, `vidas`, `ritmo_rocas`, `velocidad_rocas`, `apuntar`, `invulnerable` |
+| Estrella polar | `tiempo`, `giro`, `senuelos`, `castigo`, `pista1`, `pista2`, `estela` (`-1` = sin esa ayuda) |
+| Infusión | `meta`, `banda`, `cuantas_malas` |
+| Mecanismo | `anillos` (2 a 4), `mezcla` |
+| Combate | `objetivo`, `vidas`, `ventana`, `aviso_inicio`, `aviso_fin`, `fintas` (Thorgrim amaga y cambia de dirección) |
+| La visión | `runas`, `rondas`, `velocidad`, `errores`, `repetir` |
+| El sendero | `columnas`, `filas`, `paso`, `huella`, `espera` (0 = Gisela no te espera), `vidas`, `ayuda` |
+| Los lobos | `modo` (`lobos` / `defensa`), `total`, `vidas`, `velocidad`, `ritmo`, `resistentes`, `ayuda` |
+| Las palabras | `parejas`, `vistazo`, `intentos` (0 = sin límite), `mostrar` |
+
+Las pruebas automáticas revisan que cada clave de `dificultad` la use de verdad el script
+del minijuego (un error de tipeo hace fallar las pruebas) y que Fácil sea idéntico a `params`.
 
 Dónde se activa cada minijuego y su dificultad se configuran en `data/mundo.json`,
 sin tocar código. `antes_de` puede ser `""` (al entrar al pasaje), `"FIN"`
@@ -52,7 +95,9 @@ sin tocar código. `antes_de` puede ser `""` (al entrar al pasaje), `"FIN"`
    `ganar()` o `perder()`. Usar los existentes como plantilla.
 2. Crear `scenes/minijuegos/mi_juego.tscn` con ese script.
 3. Registrarlo en `ESCENAS` dentro de `scripts/minijuegos/host.gd`.
-4. Agregarlo a `minijuegos` en `data/mundo.json`.
+4. Agregarlo a `minijuegos` en `data/mundo.json`, con su sección `dificultad` (normal y dificil).
+   Los parámetros se leen con `param("clave", valor_facil)`: las pruebas revisan que cada
+   clave de `dificultad` aparezca así en el script.
 
 Importante: si un minijuego dibuja texturas en `_draw()`, hay que cargarlas antes en
 `_ready()` con `precargar()`. Si se cargan por primera vez dentro de `_draw()`,
@@ -84,6 +129,15 @@ Las derrotas quedan en silencio después del golpe de `boom.mp3`.
 de los archivos. Venían muy dispares: las olas y el bosque estaban ~30 dB más bajos
 que la forja y la batalla. Si agregan un audio nuevo, conviene medirlo con
 `ffmpeg -i archivo.mp3 -af volumedetect -f null -` y ajustar su ganancia ahí.
+
+## Pantalla completa
+
+- La casilla del menú muestra el estado **real** de la ventana: si el jugador sale con
+  Esc del navegador o con el botón verde de macOS, se desmarca sola.
+- En la **web** el navegador solo deja entrar a pantalla completa justo después de un clic
+  o una tecla, así que la preferencia no se restaura al abrir el juego (en escritorio sí).
+- En itch.io hay que marcar *Fullscreen button* en la configuración del embed, o el
+  iframe no permite pantalla completa.
 
 ## Volver atrás y guardado
 

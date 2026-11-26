@@ -3,6 +3,7 @@ extends Control
 
 const Tema := preload("res://scripts/ui/tema.gd")
 const Overlay := preload("res://scripts/ui/overlay.gd")
+const Opciones := preload("res://scripts/ui/opciones.gd")
 
 var _overlay: Control
 var _fundido: ColorRect
@@ -56,9 +57,9 @@ func _ready() -> void:
 	cab.add_child(sub)
 
 	var menu := VBoxContainer.new()
-	menu.position = Vector2(70, 330)
-	menu.size = Vector2(300, 320)
-	menu.add_theme_constant_override("separation", 14)
+	menu.position = Vector2(70, 296)
+	menu.size = Vector2(300, 380)
+	menu.add_theme_constant_override("separation", 10)
 	add_child(menu)
 	var hay := Juego.hay_partida()
 	if hay:
@@ -67,6 +68,7 @@ func _ready() -> void:
 	if not hay:
 		nueva.grab_focus()
 	_boton(menu, "Instrucciones", _instrucciones)
+	_boton(menu, "Opciones", _opciones)
 	_boton(menu, "Créditos", _creditos)
 	if OS.get_name() != "Web":
 		_boton(menu, "Salir", func(): get_tree().quit())
@@ -99,7 +101,45 @@ func _boton(padre: Node, texto: String, accion: Callable) -> Button:
 	return b
 
 
+## Antes de empezar, se elige la dificultad de los minijuegos.
 func _nueva() -> void:
+	if _saliendo or _overlay != null:
+		return
+	var o := Overlay.new()
+	o.titulo("Nueva partida")
+	var l := Label.new()
+	l.text = "¿Qué tan duros quieres los minijuegos?"
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	o.contenido.add_child(l)
+	var primero: Button = null
+	for nivel in Juego.DIFICULTADES:
+		var b := o.boton(Juego.NOMBRES_DIFICULTAD[nivel], func():
+			Juego.poner_dificultad(nivel)
+			o.cerrar()
+			_empezar_partida())
+		b.custom_minimum_size = Vector2(560, 50)
+		b.tooltip_text = Juego.DESC_DIFICULTAD[nivel]
+		var d := Label.new()
+		d.theme_type_variation = "Apagado"
+		d.add_theme_font_size_override("font_size", 18)
+		d.text = Juego.DESC_DIFICULTAD[nivel]
+		d.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		o.contenido.add_child(d)
+		if nivel == Juego.dificultad():
+			primero = b
+	var nota := Label.new()
+	nota.theme_type_variation = "Apagado"
+	nota.add_theme_font_size_override("font_size", 18)
+	nota.text = "Puedes cambiarla cuando quieras en Opciones o en el menú Esc."
+	nota.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	o.contenido.add_child(nota)
+	o.boton("Volver", o.cerrar).size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	if primero:
+		primero.call_deferred("grab_focus")
+	_abrir(o)
+
+
+func _empezar_partida() -> void:
 	if _saliendo:
 		return
 	Juego.reiniciar()
@@ -160,14 +200,25 @@ func _instrucciones() -> void:
 
 [color=#e0803a]•[/color] [b]Lee y elige.[/b] Clic, Espacio o Enter para avanzar el texto. Al final de cada escena elige qué hace Asvald (también con las teclas 1, 2...).
 [color=#e0803a]•[/color] [b]El sonido de espada[/b] marca una decisión importante.
-[color=#e0803a]•[/color] [b]Minijuegos.[/b] En los momentos clave tendrás que forjar, navegar, leer las estrellas, curar, abrir mecanismos y pelear. Si fallas, reintentas sin castigo.
+[color=#e0803a]•[/color] [b]Minijuegos.[/b] En los momentos clave tendrás que forjar, recordar, navegar, rastrear, leer las estrellas, curar, traducir, abrir mecanismos, pelear y defender tu aldea. Si fallas, reintentas sin castigo. Su dificultad (Fácil, Normal o Difícil) se elige al empezar y se cambia en Opciones.
 [color=#e0803a]•[/color] [b]Puedes perder.[/b] Hay varios finales de derrota y tres de victoria, según tus decisiones y los aliados que reúnas.
 [color=#e0803a]•[/color] [b]Inventario (I).[/b] Objetos y compañeros que reúnes en el viaje. Tus aliados te dan ventajas en algunos minijuegos.
-[color=#e0803a]•[/color] [b]Menú (Esc).[/b] Volumen, velocidad del texto y pantalla completa. La partida se guarda sola.
+[color=#e0803a]•[/color] [b]Menú (Esc).[/b] Volumen y velocidad del texto. La partida se guarda sola.
+[color=#e0803a]•[/color] [b]Pantalla completa (F11 o Alt+Enter)[/b], en cualquier momento.
 
 [i][color=#a8998a]Un consejo del sabio Ralf: el mundo es más grande que nuestra aldea.[/color][/i]"""
 	h.add_child(r)
 	o.boton("Cerrar", o.cerrar).size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_abrir(o)
+
+
+func _opciones() -> void:
+	var o := Overlay.new()
+	o.titulo("Opciones")
+	Opciones.agregar(o.contenido)
+	var b := o.boton("Cerrar", o.cerrar)
+	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	b.call_deferred("grab_focus")
 	_abrir(o)
 
 

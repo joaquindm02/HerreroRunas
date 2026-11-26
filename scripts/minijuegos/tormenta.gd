@@ -1,6 +1,9 @@
 extends Minijuego
 ## LA TORMENTA: guía el barco entre rocas y olas hasta que pase la tormenta.
-## params: duracion (segundos), vidas
+## params: duracion (segundos), vidas, ritmo_rocas (multiplica cuántas rocas
+##         aparecen), velocidad_rocas (multiplica su velocidad), apuntar
+##         (probabilidad de que una roca venga hacia el barco), invulnerable
+##         (segundos de gracia después de un choque), victoria (mensaje al ganar)
 
 var duracion := 30.0
 var tiempo := 0.0
@@ -19,6 +22,10 @@ var _rayo := 0.0
 var _proximo_rayo := 3.0
 var _desplazamiento_mar := 0.0
 var _remo := 0.0
+var ritmo_rocas := 1.0
+var velocidad_rocas := 1.0
+var apuntar := 0.35
+var gracia := 1.4
 
 const Y_BARCO := 560.0
 const ORILLA := 150.0
@@ -28,6 +35,10 @@ func _ready() -> void:
 	duracion = float(param("duracion", 30))
 	vidas_max = int(param("vidas", 3))
 	vidas = vidas_max
+	ritmo_rocas = maxf(0.2, float(param("ritmo_rocas", 1.0)))
+	velocidad_rocas = float(param("velocidad_rocas", 1.0))
+	apuntar = float(param("apuntar", 0.35))
+	gracia = float(param("invulnerable", 1.4))
 	for i in 160:
 		lluvia.append(Vector2(_rng.randf_range(0, 1280), _rng.randf_range(0, 720)))
 
@@ -71,17 +82,17 @@ func _process(delta: float) -> void:
 	# Rocas
 	_spawn_roca -= delta
 	if _spawn_roca <= 0:
-		_spawn_roca = lerpf(1.1, 0.45, dificultad) * _rng.randf_range(0.7, 1.3)
+		_spawn_roca = lerpf(1.1, 0.45, dificultad) * _rng.randf_range(0.7, 1.3) / ritmo_rocas
 		var r := _rng.randf_range(28, 56)
 		var puntos := PackedVector2Array()
 		for k in 9:
 			var a := TAU * k / 9.0
 			puntos.append(Vector2(cos(a), sin(a)) * r * _rng.randf_range(0.7, 1.15))
 		# A veces apunta al barco para que no se pueda quedar quieto
-		var x := barco_x + _rng.randf_range(-60, 60) if _rng.randf() < 0.35 else _rng.randf_range(ORILLA + 30, 1280 - ORILLA - 30)
+		var x := barco_x + _rng.randf_range(-60, 60) if _rng.randf() < apuntar else _rng.randf_range(ORILLA + 30, 1280 - ORILLA - 30)
 		rocas.append({"pos": Vector2(x, -60), "r": r, "puntos": puntos})
 	for roca in rocas:
-		roca["pos"].y += (280.0 + dificultad * 200.0) * delta
+		roca["pos"].y += (280.0 + dificultad * 200.0) * velocidad_rocas * delta
 		if invulnerable <= 0 and roca["pos"].distance_to(Vector2(barco_x, Y_BARCO)) < roca["r"] + 30:
 			_chocar()
 	rocas = rocas.filter(func(rr): return rr["pos"].y < 800)
@@ -99,13 +110,13 @@ func _process(delta: float) -> void:
 		Audio.sonar("crash.ogg", 0.35, 0.6)
 
 	if tiempo >= duracion:
-		ganar("Lo peor de la tormenta quedó atrás... aunque el casco crujió más de una vez.")
+		ganar(param("victoria", "Lo peor de la tormenta quedó atrás... aunque el casco crujió más de una vez."))
 	queue_redraw()
 
 
 func _chocar() -> void:
 	vidas -= 1
-	invulnerable = 1.4
+	invulnerable = gracia
 	sacudir(18.0)
 	Audio.sonar("crash.ogg", 0.9)
 	if vidas <= 0:

@@ -4,7 +4,9 @@ extends Minijuego
 ##   modo "huida": esquivas mientras avanzas hacia la mano de Aisha (Gisela ayuda con sus flechas).
 ##   modo "duelo": bloqueas con la espada maestra hasta quebrar el martillo
 ##                 (cada compañero amplía el margen de reacción).
-## params: modo, objetivo, vidas
+## params: modo, objetivo, vidas, ventana (margen en segundos), aviso_inicio /
+##         aviso_fin (cuánto tarda el anillo al principio y al final), fintas
+##         (probabilidad de que Thorgrim amague y cambie de dirección a mitad del golpe)
 
 const DIRECCIONES := {
 	"izquierda": {"accion": "ui_left", "flecha": "←", "vec": Vector2(-1, 0)},
@@ -21,6 +23,9 @@ var vidas := 3
 var vidas_max := 3
 var ventana := 0.17         # segundos de margen a cada lado del impacto
 var duracion_aviso := 1.15
+var aviso_inicio := 1.15
+var aviso_fin := 0.72
+var fintas := 0.0
 
 var _dir := ""
 var _t := 0.0               # tiempo dentro del ataque actual
@@ -32,6 +37,8 @@ var _flecha_gisela := 0.0
 var _golpe_anim := 0.0
 var _grietas: Array = []
 var _tiempo := 0.0
+var _finta_pendiente := false
+var _finta_destello := 0.0
 
 
 func _ready() -> void:
@@ -39,6 +46,10 @@ func _ready() -> void:
 	objetivo = int(param("objetivo", 8))
 	vidas_max = int(param("vidas", 3))
 	vidas = vidas_max
+	ventana = float(param("ventana", 0.17))
+	aviso_inicio = float(param("aviso_inicio", 1.15))
+	aviso_fin = float(param("aviso_fin", 0.72))
+	fintas = float(param("fintas", 0.0))
 	precargar_retratos(["thorgrim", "aisha", "asvald"])
 	if modo == "duelo":
 		ventana += 0.025 * aliados()
@@ -46,7 +57,10 @@ func _ready() -> void:
 
 func texto_controles() -> String:
 	var verbo := "esquivar" if modo == "huida" else "bloquear"
-	return "Controles: flechas del teclado (o W A S D). Presiona la flecha indicada cuando el anillo llegue al centro para %s. Puedes recibir %d golpes." % [verbo, vidas_max - 1]
+	var t := "Controles: flechas del teclado (o W A S D). Presiona la flecha indicada cuando el anillo llegue al centro para %s. Puedes recibir %d golpes." % [verbo, vidas_max - 1]
+	if fintas > 0.0:
+		t += "\n¡Cuidado! Thorgrim amaga: a veces la flecha cambia a mitad del golpe."
+	return t
 
 
 func texto_bonus() -> String:
@@ -63,7 +77,8 @@ func _nuevo_ataque() -> void:
 	_t = 0.0
 	_resuelto = false
 	var progreso := float(aciertos) / objetivo
-	duracion_aviso = lerpf(1.15, 0.72, progreso)
+	duracion_aviso = lerpf(aviso_inicio, aviso_fin, progreso)
+	_finta_pendiente = _rng.randf() < fintas
 
 
 func _process(delta: float) -> void:
@@ -72,6 +87,7 @@ func _process(delta: float) -> void:
 	_efecto_t = maxf(0.0, _efecto_t - delta)
 	_golpe_anim = maxf(0.0, _golpe_anim - delta * 3.0)
 	_flecha_gisela = maxf(0.0, _flecha_gisela - delta * 2.0)
+	_finta_destello = maxf(0.0, _finta_destello - delta * 3.0)
 	if activo:
 		if _dir == "":
 			_esperando -= delta
@@ -79,6 +95,13 @@ func _process(delta: float) -> void:
 				_nuevo_ataque()
 		else:
 			_t += delta
+			# Finta: a mitad del aviso el golpe cambia de dirección
+			if _finta_pendiente and not _resuelto and _t > duracion_aviso * 0.45:
+				_finta_pendiente = false
+				var otras: Array = DIRECCIONES.keys().filter(func(d): return d != _dir)
+				_dir = otras[_rng.randi_range(0, otras.size() - 1)]
+				_finta_destello = 1.0
+				Audio.sonar("sword_hit.ogg", 0.35, 1.5)
 			# Flecha de Gisela: a veces detiene el ataque por ti
 			if modo == "huida" and params.get("vars", {}).get("gisela", false) and not _resuelto \
 					and _t > duracion_aviso * 0.5 and aciertos % 3 == 2 and _rng.randf() < delta * 2.0:
@@ -192,7 +215,9 @@ func _draw() -> void:
 		var r := lerpf(190.0, 56.0, minf(tt, 1.0))
 		var en_ventana := absf(_t - duracion_aviso) <= ventana
 		draw_arc(c_ind, r, 0, TAU, 64, Tema.ACENTO_CLARO if en_ventana else Tema.ACENTO, 5)
-		texto_centrado(c_ind.x, c_ind.y + 26, DIRECCIONES[_dir]["flecha"], 72, Tema.TEXTO, Tema.fuente_negrita())
+		texto_centrado(c_ind.x, c_ind.y + 26, DIRECCIONES[_dir]["flecha"], 72, Tema.TEXTO.lerp(Tema.MALO, _finta_destello), Tema.fuente_negrita())
+		if _finta_destello > 0:
+			texto_centrado(c_ind.x, c_ind.y - 72, "¡Finta!", 26, Color(Tema.MALO, _finta_destello), Tema.fuente_negrita())
 		# rastro del golpe desde la dirección del ataque
 		var desde: Vector2 = c_ind + DIRECCIONES[_dir]["vec"] * 260
 		draw_line(desde, desde.lerp(c_ind, minf(tt, 1.0)), Color(1, 0.6, 0.3, 0.35), 10)

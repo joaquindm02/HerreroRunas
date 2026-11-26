@@ -236,7 +236,7 @@ func _lanzar_minijuego(cfg: Dictionary) -> void:
 	await t.finished
 	caja.hide()
 	caja.modulate.a = 1.0
-	var p: Dictionary = cfg.get("params", {}).duplicate(true)
+	var p: Dictionary = Juego.params_minijuego(cfg)
 	p["aliados"] = Juego.numero_companeros()
 	p["vars"] = Juego.vars.duplicate()
 	p["inv"] = Juego.inv.duplicate()
@@ -251,7 +251,7 @@ func _lanzar_minijuego(cfg: Dictionary) -> void:
 	capa.add_child(host)
 	host.modulate.a = 0.0
 	create_tween().tween_property(host, "modulate:a", 1.0, 0.3)
-	host.iniciar(cfg["juego"], p)
+	host.iniciar(cfg["juego"], p, cfg)
 	await host.completado
 	host.queue_free()
 	Juego.marcar_minijuego_superado(cfg)
