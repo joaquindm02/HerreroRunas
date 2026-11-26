@@ -36,7 +36,11 @@ Los aliados que reúnes dan ventajas en algunos.
 | Minijuego | Mecánica | Dónde aparece | Ventaja por aliados |
 |---|---|---|---|
 | **Forja** | Golpear cuando el indicador pasa por la zona dorada | *Una vida vikinga* (tutorial) y *El temple* (espada maestra) | Cada compañero amplía la zona dorada de la espada maestra |
-| **Tormenta** | Esquivar rocas y olas con el barco | *Atravesar la tormenta* | — |
+| **La visión** | Memoria de secuencia: repetir el orden en que se encienden las piedras rúnicas | *En busca de la verdad* (le cuentas el sueño a Ralf) | — |
+| **Tormenta** | Esquivar rocas y olas con el barco | *Atravesar la tormenta* y *Las estrellas de Klas* (el mar del Ragnarök) | — |
+| **El sendero** | Seguir las huellas de Gisela antes de que se borren; fuera del camino hay trampas | *Sin espada* | — |
+| **Los lobos** | Hacer clic sobre los enemigos antes de que te alcancen | *Con espada* (la manada) y *Todos para uno y uno para todos* (defender la aldea) | En la manada ayuda Thorgrim; en la defensa **cada compañero derriba enemigos** |
+| **Las palabras** | Memorice de runas: al formar un par, Hakan dice qué letra es | *Las palabras de Hakan* | — |
 | **Estrella polar** | Encontrar la única estrella que no gira; si tardas aparecen estelas como pista | *Aceptar la ayuda de Klas* | — |
 | **Infusión** | Elegir 3 hierbas según las pistas de Calipso y luego mantener el fuego bajo | *Las hierbas de Calipso* | — |
 | **Mecanismo** | Alinear anillos rúnicos acoplados (girar uno arrastra a otro) | *El último acertijo* (Aisha) y *No gracias Aisha* (Calipso) | Aisha muestra qué anillos están unidos |
@@ -72,6 +76,10 @@ Parámetros que se pueden ajustar (los comentarios al inicio de cada script los 
 | Infusión | `meta`, `banda`, `cuantas_malas` |
 | Mecanismo | `anillos` (2 a 4), `mezcla` |
 | Combate | `objetivo`, `vidas`, `ventana`, `aviso_inicio`, `aviso_fin`, `fintas` (Thorgrim amaga y cambia de dirección) |
+| La visión | `runas`, `rondas`, `velocidad`, `errores`, `repetir` |
+| El sendero | `columnas`, `filas`, `paso`, `huella`, `espera` (0 = Gisela no te espera), `vidas`, `ayuda` |
+| Los lobos | `modo` (`lobos` / `defensa`), `total`, `vidas`, `velocidad`, `ritmo`, `resistentes`, `ayuda` |
+| Las palabras | `parejas`, `vistazo`, `intentos` (0 = sin límite), `mostrar` |
 
 Las pruebas automáticas revisan que cada clave de `dificultad` la use de verdad el script
 del minijuego (un error de tipeo hace fallar las pruebas) y que Fácil sea idéntico a `params`.
@@ -87,7 +95,9 @@ sin tocar código. `antes_de` puede ser `""` (al entrar al pasaje), `"FIN"`
    `ganar()` o `perder()`. Usar los existentes como plantilla.
 2. Crear `scenes/minijuegos/mi_juego.tscn` con ese script.
 3. Registrarlo en `ESCENAS` dentro de `scripts/minijuegos/host.gd`.
-4. Agregarlo a `minijuegos` en `data/mundo.json`.
+4. Agregarlo a `minijuegos` en `data/mundo.json`, con su sección `dificultad` (normal y dificil).
+   Los parámetros se leen con `param("clave", valor_facil)`: las pruebas revisan que cada
+   clave de `dificultad` aparezca así en el script.
 
 Importante: si un minijuego dibuja texturas en `_draw()`, hay que cargarlas antes en
 `_ready()` con `precargar()`. Si se cargan por primera vez dentro de `_draw()`,

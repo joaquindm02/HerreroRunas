@@ -222,6 +222,141 @@ func _probar_minijuegos() -> void:
 			print("   anillos (%s, %d anillos) resuelto en %d movimientos" % [nivel, a.n_anillos, a.movimientos])
 		a.queue_free()
 	await _probar_cambio_dificultad(Host)
+	await _probar_minijuegos_nuevos(Host)
+
+
+func _cfg_de(pasaje: String) -> Dictionary:
+	return Juego.mundo["minijuegos"].filter(func(c): return c["pasaje"] == pasaje)[0]
+
+
+func _crear(Host: Script, cfg: Dictionary, nivel: String, extra := {}) -> Minijuego:
+	var j: Minijuego = load(Host.ESCENAS[cfg["juego"]]).instantiate()
+	var p := Juego.params_minijuego(cfg, nivel)
+	p.merge(extra, true)
+	j.configurar(p)
+	add_child(j)
+	j.terminado.connect(func(e): j.set_meta("fin", e))
+	j.comenzar()
+	return j
+
+
+## Resultado del minijuego: true / false, o null si todavía no termina
+func _fin(j: Node) -> Variant:
+	return j.get_meta("fin") if j.has_meta("fin") else null
+
+
+func _avanzar(j: Minijuego, segundos: float) -> void:
+	for f in int(segundos * 60):
+		j._process(1.0 / 60.0)
+		if _fin(j) != null:
+			return
+
+
+## Los minijuegos nuevos se juegan de verdad (sin llamar a ganar()) en cada dificultad.
+func _probar_minijuegos_nuevos(Host: Script) -> void:
+	for nivel in Juego.DIFICULTADES:
+		# La visión: repetir la secuencia correcta en cada ronda gana
+		var v := _crear(Host, _cfg_de("En busca de la verdad"), nivel)
+		var guarda := 0
+		while _fin(v) == null and guarda < 200:
+			guarda += 1
+			_avanzar(v, 0.25)
+			if v.estado == "turno":
+				for k in v._largo():
+					v._elegir(v.secuencia[k])
+		if _fin(v) != true:
+			fallo("La visión (%s) no se gana repitiendo la secuencia (ronda %d)" % [nivel, v.ronda])
+		v.queue_free()
+		# La visión: equivocarse siempre pierde
+		v = _crear(Host, _cfg_de("En busca de la verdad"), nivel)
+		guarda = 0
+		while _fin(v) == null and guarda < 200:
+			guarda += 1
+			_avanzar(v, 0.25)
+			if v.estado == "turno":
+				v._elegir((v.secuencia[0] + 1) % v.n_runas)
+		if _fin(v) != false:
+			fallo("La visión (%s) no se pierde al equivocarse" % nivel)
+		v.queue_free()
+
+		# El sendero: seguir a Gisela gana; salirse del camino cuesta una vida
+		var sd := _crear(Host, _cfg_de("Sin espada"), nivel)
+		var vidas_ini: int = sd.vidas
+		var fuera: Vector2i = sd.jugador + Vector2i.LEFT
+		if fuera in sd.camino:
+			fuera = sd.jugador + Vector2i.RIGHT
+		if not fuera in sd.camino and fuera.x >= 0 and fuera.x < sd.columnas:
+			sd._mover(fuera - sd.jugador)
+			if sd.vidas != vidas_ini - 1:
+				fallo("El sendero (%s): pisar fuera del camino no quitó una vida" % nivel)
+		guarda = 0
+		while _fin(sd) == null and guarda < 400:
+			guarda += 1
+			_avanzar(sd, 0.2)
+			var i: int = sd.camino.find(sd.jugador)
+			if i < sd.gisela:
+				sd._mover(sd.camino[i + 1] - sd.jugador)
+		if _fin(sd) != true:
+			fallo("El sendero (%s) no se gana siguiendo las huellas" % nivel)
+		sd.queue_free()
+
+		# Los lobos: sin hacer nada, la manada termina alcanzándote
+		var lb := _crear(Host, _cfg_de("Con espada"), nivel)
+		_avanzar(lb, 120)
+		if _fin(lb) != false:
+			fallo("Los lobos (%s): quedarse quieto debería perder (fin=%s)" % [nivel, _fin(lb)])
+		lb.queue_free()
+		# ... y derrotando a cada lobo que aparece se gana
+		lb = _crear(Host, _cfg_de("Con espada"), nivel)
+		guarda = 0
+		while _fin(lb) == null and guarda < 2000:
+			guarda += 1
+			_avanzar(lb, 0.1)
+			if not lb.enemigos.is_empty() and lb.activo:
+				lb._derrotar(lb.enemigos[0])
+		if _fin(lb) != true:
+			fallo("Los lobos (%s) no se ganan derrotando a todos" % nivel)
+		lb.queue_free()
+		# Defensa: solo con los aliados (sin hacer nada), ¿alcanza?
+		for aliados in [["gisela"], ["klas", "gisela", "ottavio", "calipso", "hakan", "aisha"]]:
+			var df := _crear(Host, _cfg_de("Todos para uno y uno para todos"), nivel, {"lista_aliados": aliados})
+			_avanzar(df, 180)
+			print("   defensa (%s) sin tocar nada, %d aliado(s): %s, %d/%d derrotados" % [nivel, aliados.size(),
+					"gana" if _fin(df) == true else "pierde", df.derrotados, df.total])
+			if _fin(df) == true:
+				fallo("La defensa (%s) se gana sola con %d aliados: el jugador no hizo nada" % [nivel, aliados.size()])
+			df.queue_free()
+
+		# Las palabras: dar vuelta los pares correctos gana
+		var pl := _crear(Host, _cfg_de("Las palabras de Hakan"), nivel)
+		_avanzar(pl, pl.vistazo + 0.1)
+		var pares := {}
+		for k in pl.cartas.size():
+			pares[pl.cartas[k]["runa"]] = pares.get(pl.cartas[k]["runa"], []) + [k]
+		for runa in pares:
+			pl._dar_vuelta(pares[runa][0])
+			pl._dar_vuelta(pares[runa][1])
+		if _fin(pl) != true:
+			fallo("Las palabras (%s) no se ganan formando los pares" % nivel)
+		pl.queue_free()
+		# ... y fallar siempre pierde (si hay límite de intentos)
+		pl = _crear(Host, _cfg_de("Las palabras de Hakan"), nivel)
+		if pl.intentos_max > 0:
+			_avanzar(pl, pl.vistazo + 0.1)
+			guarda = 0
+			while _fin(pl) == null and guarda < 100:
+				guarda += 1
+				var a := 0
+				var b := 1
+				while pl.cartas[a]["runa"] == pl.cartas[b]["runa"]:
+					b += 1
+				pl._dar_vuelta(a)
+				pl._dar_vuelta(b)
+				_avanzar(pl, pl.mostrar + 0.1)
+			if _fin(pl) != false:
+				fallo("Las palabras (%s) no se pierden al agotar los intentos" % nivel)
+		pl.queue_free()
+	print("   minijuegos nuevos jugados de verdad OK")
 
 
 ## Fácil debe ser exactamente el juego original, y cada clave de "dificultad"

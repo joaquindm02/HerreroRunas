@@ -3,7 +3,7 @@ extends Minijuego
 ## params: duracion (segundos), vidas, ritmo_rocas (multiplica cuántas rocas
 ##         aparecen), velocidad_rocas (multiplica su velocidad), apuntar
 ##         (probabilidad de que una roca venga hacia el barco), invulnerable
-##         (segundos de gracia después de un choque)
+##         (segundos de gracia después de un choque), victoria (mensaje al ganar)
 
 var duracion := 30.0
 var tiempo := 0.0
@@ -110,7 +110,7 @@ func _process(delta: float) -> void:
 		Audio.sonar("crash.ogg", 0.35, 0.6)
 
 	if tiempo >= duracion:
-		ganar("Lo peor de la tormenta quedó atrás... aunque el casco crujió más de una vez.")
+		ganar(param("victoria", "Lo peor de la tormenta quedó atrás... aunque el casco crujió más de una vez."))
 	queue_redraw()
 
 

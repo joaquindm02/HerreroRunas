@@ -200,7 +200,7 @@ func _instrucciones() -> void:
 
 [color=#e0803a]•[/color] [b]Lee y elige.[/b] Clic, Espacio o Enter para avanzar el texto. Al final de cada escena elige qué hace Asvald (también con las teclas 1, 2...).
 [color=#e0803a]•[/color] [b]El sonido de espada[/b] marca una decisión importante.
-[color=#e0803a]•[/color] [b]Minijuegos.[/b] En los momentos clave tendrás que forjar, navegar, leer las estrellas, curar, abrir mecanismos y pelear. Si fallas, reintentas sin castigo. Su dificultad (Fácil, Normal o Difícil) se elige al empezar y se cambia en Opciones.
+[color=#e0803a]•[/color] [b]Minijuegos.[/b] En los momentos clave tendrás que forjar, recordar, navegar, rastrear, leer las estrellas, curar, traducir, abrir mecanismos, pelear y defender tu aldea. Si fallas, reintentas sin castigo. Su dificultad (Fácil, Normal o Difícil) se elige al empezar y se cambia en Opciones.
 [color=#e0803a]•[/color] [b]Puedes perder.[/b] Hay varios finales de derrota y tres de victoria, según tus decisiones y los aliados que reúnas.
 [color=#e0803a]•[/color] [b]Inventario (I).[/b] Objetos y compañeros que reúnes en el viaje. Tus aliados te dan ventajas en algunos minijuegos.
 [color=#e0803a]•[/color] [b]Menú (Esc).[/b] Volumen y velocidad del texto. La partida se guarda sola.

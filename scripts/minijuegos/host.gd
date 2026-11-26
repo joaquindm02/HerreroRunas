@@ -14,6 +14,10 @@ const ESCENAS := {
 	"hierbas": "res://scenes/minijuegos/hierbas.tscn",
 	"anillos": "res://scenes/minijuegos/anillos.tscn",
 	"combate": "res://scenes/minijuegos/combate.tscn",
+	"vision": "res://scenes/minijuegos/vision.tscn",
+	"sendero": "res://scenes/minijuegos/sendero.tscn",
+	"lobos": "res://scenes/minijuegos/lobos.tscn",
+	"palabras": "res://scenes/minijuegos/palabras.tscn",
 }
 
 ## Intentos fallidos antes de ofrecer bajar la dificultad
