@@ -37,11 +37,18 @@ var sobrecalor := 0.0
 var _tiempo := 0.0
 var _burbujas: Array = []
 
-const BANDA := Vector2(0.45, 0.68)
+## Banda de temperatura buena (se puede achicar con el parámetro "banda")
+var banda := Vector2(0.45, 0.68)
+## Si Calipso dice cuántas hierbas están mal (parámetro "cuantas_malas")
+var cuantas_malas := true
 
 
 func _ready() -> void:
 	precargar_retratos(["calipso"])
+	meta = float(param("meta", 8.0))
+	var b: Array = param("banda", [0.45, 0.68])
+	banda = Vector2(float(b[0]), float(b[1]))
+	cuantas_malas = bool(param("cuantas_malas", true))
 	orden = range(HIERBAS.size())
 	orden.shuffle()
 	for i in orden.size():
@@ -62,9 +69,9 @@ func _process(delta: float) -> void:
 		var rafaga := sin(_tiempo * 1.7) * 0.04 + sin(_tiempo * 4.3) * 0.03
 		temperatura += ((0.55 if soplando else -0.28) + rafaga) * delta
 		temperatura = clampf(temperatura, 0.0, 1.0)
-		if temperatura >= BANDA.x and temperatura <= BANDA.y:
+		if temperatura >= banda.x and temperatura <= banda.y:
 			progreso += delta
-		if temperatura > BANDA.y + 0.12:
+		if temperatura > banda.y + 0.12:
 			sobrecalor += delta
 			if sobrecalor > 1.5:
 				perder("El agua hirvió: el fuego del norte quemó las hierbas. Calipso te pide paciencia.")
@@ -118,7 +125,10 @@ func _preparar() -> void:
 		fase = 2
 		Audio.sonar("clang.ogg", 0.4, 1.5)
 	else:
-		_avisar("Calipso, en voz baja: «%s»" % ("Hay una que no es..." if malas == 1 else "Hay %d que no son..." % malas))
+		if cuantas_malas:
+			_avisar("Calipso, en voz baja: «%s»" % ("Hay una que no es..." if malas == 1 else "Hay %d que no son..." % malas))
+		else:
+			_avisar("Calipso niega con la cabeza: «Así no...»")
 
 
 func _avisar(s: String) -> void:
@@ -192,15 +202,15 @@ func _draw() -> void:
 		draw_rect(Rect2(530, 452, 220, 10), Color("#7a9a60").lerp(Color("#c8a040"), progreso / meta))
 		for b in _burbujas:
 			draw_arc(b["p"], 5, 0, TAU, 10, Color(1, 1, 1, b["t"] * 0.7), 2)
-		if temperatura > BANDA.y + 0.12:
+		if temperatura > banda.y + 0.12:
 			texto_centrado(640, 420, "¡Está hirviendo!", 30, Tema.MALO, Tema.fuente_negrita())
 		# Termómetro
 		var termo := Rect2(880, 180, 50, 420)
 		draw_rect(termo, Color("#2a201a"))
-		var y_band_top := termo.end.y - BANDA.y * termo.size.y
-		var y_band_bot := termo.end.y - BANDA.x * termo.size.y
+		var y_band_top := termo.end.y - banda.y * termo.size.y
+		var y_band_bot := termo.end.y - banda.x * termo.size.y
 		draw_rect(Rect2(termo.position.x, y_band_top, termo.size.x, y_band_bot - y_band_top), Color("#5a9a4a"))
-		draw_rect(Rect2(termo.position.x, termo.position.y, termo.size.x, (1 - BANDA.y - 0.12) * termo.size.y), Color(Tema.MALO, 0.5))
+		draw_rect(Rect2(termo.position.x, termo.position.y, termo.size.x, (1 - banda.y - 0.12) * termo.size.y), Color(Tema.MALO, 0.5))
 		var y_t := termo.end.y - temperatura * termo.size.y
 		draw_rect(Rect2(termo.position.x - 14, y_t - 4, termo.size.x + 28, 8), Tema.TEXTO)
 		draw_rect(termo, Tema.BORDE, false, 3)

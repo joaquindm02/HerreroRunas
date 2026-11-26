@@ -1,5 +1,5 @@
 {
-  "_ayuda": "Archivo editable a mano. 'eventos' = qué se gana/pierde al entrar a cada pasaje. 'minijuegos' = dónde se activa cada minijuego: 'antes_de' puede ser '' (al entrar al pasaje), 'FIN' (después del texto, antes de las opciones) o el comienzo de un párrafo del pasaje. 'si' es una condición opcional con las variables de la historia. 'audio' en un minijuego cambia la música/ambiente mientras se juega. 'solo_una_vez' hace que no se repita al volver a jugar (útil para el tutorial).",
+  "_ayuda": "Archivo editable a mano. 'eventos' = qué se gana/pierde al entrar a cada pasaje. 'minijuegos' = dónde se activa cada minijuego: 'antes_de' puede ser '' (al entrar al pasaje), 'FIN' (después del texto, antes de las opciones) o el comienzo de un párrafo del pasaje. 'si' es una condición opcional con las variables de la historia. 'audio' en un minijuego cambia la música/ambiente mientras se juega. 'solo_una_vez' hace que no se repita al volver a jugar (útil para el tutorial). 'dificultad' en un minijuego: valores que reemplazan a 'params' en Normal y Difícil (Fácil usa 'params' tal cual).",
   "objetos": {
     "espada": {
       "nombre": "Espada de Asvald",
@@ -216,6 +216,19 @@
         "zona": 0.22,
         "fallos": 4
       },
+      "dificultad": {
+        "normal": {
+          "golpes": 7,
+          "velocidad": 0.95,
+          "zona": 0.18
+        },
+        "dificil": {
+          "golpes": 8,
+          "velocidad": 1.1,
+          "zona": 0.14,
+          "fallos": 3
+        }
+      },
       "audio": {
         "musica": "music_cut.mp3",
         "ambiente": {}
@@ -231,6 +244,23 @@
         "intro": "Guía el barco entre las olas y las rocas hasta que pase lo peor de la tormenta.",
         "duracion": 30,
         "vidas": 3
+      },
+      "dificultad": {
+        "normal": {
+          "duracion": 35,
+          "ritmo_rocas": 1.25,
+          "velocidad_rocas": 1.1,
+          "apuntar": 0.45,
+          "invulnerable": 1.2
+        },
+        "dificil": {
+          "duracion": 40,
+          "vidas": 2,
+          "ritmo_rocas": 1.5,
+          "velocidad_rocas": 1.25,
+          "apuntar": 0.55,
+          "invulnerable": 1.0
+        }
       }
     },
     {
@@ -241,6 +271,26 @@
         "titulo": "La estrella que no se mueve",
         "intro": "«Todos giran a mi alrededor, pero yo nunca me muevo.» Observa el cielo con Klas y haz clic en la única estrella que no gira.",
         "tiempo": 40
+      },
+      "dificultad": {
+        "normal": {
+          "tiempo": 32,
+          "giro": 0.13,
+          "senuelos": 14,
+          "castigo": 4,
+          "pista1": 16,
+          "estela": 22,
+          "pista2": 26
+        },
+        "dificil": {
+          "tiempo": 26,
+          "giro": 0.1,
+          "senuelos": 22,
+          "castigo": 5,
+          "pista1": -1,
+          "estela": 16,
+          "pista2": -1
+        }
       },
       "audio": {
         "musica": "music_cut.mp3",
@@ -256,6 +306,23 @@
       "params": {
         "titulo": "La infusión de Calipso",
         "intro": "Elige las tres hierbas que pide Calipso y luego mantén el fuego bajo: lo que no cura el fuego, lo cura la paciencia."
+      },
+      "dificultad": {
+        "normal": {
+          "meta": 10,
+          "banda": [
+            0.48,
+            0.66
+          ]
+        },
+        "dificil": {
+          "meta": 12,
+          "banda": [
+            0.5,
+            0.63
+          ],
+          "cuantas_malas": false
+        }
       }
     },
     {
@@ -268,6 +335,15 @@
         "anillos": 3,
         "mezcla": 6,
         "ayudante": "aisha"
+      },
+      "dificultad": {
+        "normal": {
+          "mezcla": 10
+        },
+        "dificil": {
+          "anillos": 4,
+          "mezcla": 12
+        }
       }
     },
     {
@@ -280,6 +356,15 @@
         "anillos": 3,
         "mezcla": 6,
         "ayudante": "calipso"
+      },
+      "dificultad": {
+        "normal": {
+          "mezcla": 10
+        },
+        "dificil": {
+          "anillos": 4,
+          "mezcla": 12
+        }
       }
     },
     {
@@ -292,6 +377,21 @@
         "modo": "huida",
         "objetivo": 8,
         "vidas": 3
+      },
+      "dificultad": {
+        "normal": {
+          "objetivo": 10,
+          "ventana": 0.14,
+          "aviso_inicio": 1.0,
+          "aviso_fin": 0.62
+        },
+        "dificil": {
+          "objetivo": 12,
+          "ventana": 0.12,
+          "aviso_inicio": 0.9,
+          "aviso_fin": 0.55,
+          "fintas": 0.25
+        }
       },
       "audio": {
         "musica": "",
@@ -315,6 +415,20 @@
         "fallos": 4,
         "maestra": true
       },
+      "dificultad": {
+        "normal": {
+          "golpes": 11,
+          "velocidad": 1.45,
+          "zona": 0.095
+        },
+        "dificil": {
+          "golpes": 12,
+          "velocidad": 1.5,
+          "zona": 0.08,
+          "fallos": 3,
+          "aceleracion": 1.04
+        }
+      },
       "audio": {
         "musica": "music_cut.mp3",
         "ambiente": {}
@@ -330,6 +444,22 @@
         "modo": "duelo",
         "objetivo": 8,
         "vidas": 3
+      },
+      "dificultad": {
+        "normal": {
+          "objetivo": 10,
+          "ventana": 0.14,
+          "aviso_inicio": 1.0,
+          "aviso_fin": 0.6,
+          "fintas": 0.1
+        },
+        "dificil": {
+          "objetivo": 12,
+          "ventana": 0.11,
+          "aviso_inicio": 0.9,
+          "aviso_fin": 0.52,
+          "fintas": 0.3
+        }
       }
     }
   ],

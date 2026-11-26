@@ -3,7 +3,8 @@ extends Minijuego
 ## Se usa al inicio (tutorial) y para forjar la espada maestra, donde cada
 ## compañero de viaje hace más amplia la zona dorada.
 ##
-## params: golpes, velocidad, zona (0-1), fallos, bono_por_aliado, maestra
+## params: golpes, velocidad, zona (0-1), fallos, bono_por_aliado, maestra,
+##         aceleracion (cuánto se acelera el indicador con cada golpe certero)
 
 const BARRA := Rect2(240, 560, 800, 34)
 
@@ -18,6 +19,7 @@ var cursor := 0.0
 var direccion := 1.0
 var calor := 1.0
 var maestra := false
+var aceleracion := 1.05
 
 var _martillo := 0.0      # 0 = arriba, 1 = golpeando
 var _chispas: Array = []
@@ -31,6 +33,7 @@ func _ready() -> void:
 	fallos_max = int(param("fallos", 4))
 	velocidad = float(param("velocidad", 0.85))
 	maestra = bool(param("maestra", false))
+	aceleracion = float(param("aceleracion", 1.05))
 	zona_ancho = float(param("zona", 0.22)) + float(param("bono_por_aliado", 0.0)) * aliados()
 	zona_ancho = clamp(zona_ancho, 0.05, 0.5)
 	precargar_retratos(params.get("lista_aliados", []))
@@ -106,7 +109,7 @@ func _golpear() -> void:
 		for i in (26 if perfecto else 14):
 			_chispas.append({"p": punta, "v": Vector2(_rng.randf_range(-420, 420), _rng.randf_range(-620, -160)), "t": _rng.randf_range(0.4, 0.9)})
 		_textos.append({"pos": punta + Vector2(0, -90), "s": "¡Perfecto!" if perfecto else "¡Bien!", "color": Tema.ACENTO_CLARO, "t": 0.8})
-		velocidad *= 1.05
+		velocidad *= aceleracion
 		_nueva_zona()
 		if golpes >= golpes_necesarios:
 			if maestra:

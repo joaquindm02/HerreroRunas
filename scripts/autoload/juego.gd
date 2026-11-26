@@ -35,7 +35,18 @@ var ultima_decision := ""
 
 # --- opciones
 var opciones := {"musica": 0.8, "efectos": 0.9, "pantalla_completa": false, "velocidad_texto": 55.0,
-		"minijuegos_vistos": []}
+		"minijuegos_vistos": [], "dificultad": "facil"}
+
+## Dificultad de los minijuegos. "facil" es el juego original; "normal" y
+## "dificil" cambian los parámetros según la sección "dificultad" de cada
+## minijuego en data/mundo.json.
+const DIFICULTADES := ["facil", "normal", "dificil"]
+const NOMBRES_DIFICULTAD := {"facil": "Fácil", "normal": "Normal", "dificil": "Difícil"}
+const DESC_DIFICULTAD := {
+	"facil": "Para disfrutar la historia. Minijuegos tranquilos y con mucha ayuda.",
+	"normal": "Un desafío justo: menos margen de error y pistas más tardías.",
+	"dificil": "Para manos de herrero: rápido, preciso y casi sin ayuda.",
+}
 
 var _cache_expr: Dictionary = {}
 
@@ -251,6 +262,32 @@ func minijuegos_de(nombre: String, paginas: Array) -> Array:
 		if indice >= 0:
 			lista.append({"indice": indice, "cfg": cfg})
 	return lista
+
+
+func dificultad() -> String:
+	var d: String = opciones.get("dificultad", "facil")
+	return d if d in DIFICULTADES else "facil"
+
+
+signal dificultad_cambiada(nivel: String)
+
+
+func poner_dificultad(d: String) -> void:
+	if d in DIFICULTADES and d != dificultad():
+		opciones["dificultad"] = d
+		guardar_opciones()
+		dificultad_cambiada.emit(d)
+
+
+## Parámetros de un minijuego para la dificultad actual (o la indicada):
+## los de "params" con los de "dificultad" -> nivel encima.
+func params_minijuego(cfg: Dictionary, nivel := "") -> Dictionary:
+	if nivel == "":
+		nivel = dificultad()
+	var p: Dictionary = cfg.get("params", {}).duplicate(true)
+	p.merge(cfg.get("dificultad", {}).get(nivel, {}).duplicate(true), true)
+	p["dificultad"] = nivel
+	return p
 
 
 func id_minijuego(cfg: Dictionary) -> String:

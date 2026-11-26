@@ -2,7 +2,10 @@ extends Minijuego
 ## LA ESTRELLA QUE NO SE MUEVE: todas las estrellas giran alrededor de la
 ## estrella polar. Haz clic en la única que se queda quieta.
 ## Si tardas, Klas da pistas y empiezan a dibujarse las estelas de las estrellas.
-## params: tiempo (segundos)
+## params: tiempo (segundos), giro (velocidad de giro: más lento es más difícil),
+##         senuelos (estrellas tan brillantes como la polar), castigo (segundos
+##         por clic equivocado), pista1 / pista2 / estela (segundo en que aparece
+##         cada ayuda; -1 = nunca)
 
 var tiempo_max := 40.0
 var tiempo := 0.0
@@ -13,10 +16,21 @@ var velocidad_giro := 0.16
 var errores: Array = []      # {pos, t}
 var _encontrada := 0.0
 var _pista := ""
+var senuelos := 8
+var castigo := 3.0
+var t_pista1 := 12.0
+var t_pista2 := 22.0
+var t_estela := 18.0
 
 
 func _ready() -> void:
 	tiempo_max = float(param("tiempo", 40))
+	velocidad_giro = float(param("giro", 0.16))
+	senuelos = int(param("senuelos", 8))
+	castigo = float(param("castigo", 3.0))
+	t_pista1 = float(param("pista1", 12.0))
+	t_pista2 = float(param("pista2", 22.0))
+	t_estela = float(param("estela", 18.0))
 	polar = Vector2(_rng.randf_range(380, 900), _rng.randf_range(230, 420))
 	for i in 110:
 		var pos := Vector2(_rng.randf_range(20, 1260), _rng.randf_range(80, 700))
@@ -24,7 +38,7 @@ func _ready() -> void:
 		if off.length() < 50:
 			continue
 		var brillo := _rng.randf_range(0.35, 1.0)
-		if i < 8:
+		if i < senuelos:
 			brillo = 1.0   # señuelos tan brillantes como la polar
 		estrellas.append({"r": off.length(), "a": off.angle(), "brillo": brillo, "fase": _rng.randf() * TAU})
 	for i in 6:
@@ -33,7 +47,7 @@ func _ready() -> void:
 
 
 func texto_controles() -> String:
-	return "Controles: clic sobre la estrella. Un clic equivocado resta 3 segundos. Tienes %d segundos." % int(tiempo_max)
+	return "Controles: clic sobre la estrella. Un clic equivocado resta %d segundos. Tienes %d segundos." % [int(castigo), int(tiempo_max)]
 
 
 func _process(delta: float) -> void:
@@ -54,9 +68,9 @@ func _process(delta: float) -> void:
 		tiempo += delta
 		for e in estrellas:
 			e["a"] += velocidad_giro * delta
-		if tiempo > 12:
+		if t_pista1 >= 0 and tiempo > t_pista1:
 			_pista = "Klas: «Mira una sola estrella... ahora mira a cuál le da la vuelta»."
-		if tiempo > 22:
+		if t_pista2 >= 0 and tiempo > t_pista2:
 			_pista = "Klas: «¿Ves las estelas? Todas dibujan círculos... ¿alrededor de quién?»."
 		if tiempo >= tiempo_max:
 			perder("Amaneció antes de encontrarla. Esta noche lo volveremos a intentar.")
@@ -73,7 +87,7 @@ func _gui_input(event: InputEvent) -> void:
 		Audio.sonar("sword_cut.mp3", 0.5, 1.4)
 		ganar("La estrella polar: todas giran a su alrededor y ella nunca se mueve. Si le das la espalda, vas hacia el sur.")
 	else:
-		tiempo = minf(tiempo + 3.0, tiempo_max)
+		tiempo = minf(tiempo + castigo, tiempo_max)
 		errores.append({"pos": pos, "t": 1.0})
 		Audio.sonar("clang.ogg", 0.3, 0.5)
 
@@ -84,8 +98,8 @@ func _pos_estrella(e: Dictionary, a: float) -> Vector2:
 
 func _draw() -> void:
 	fondo_degradado(Color("#060814"), Color("#1c1c3a"))
-	# Estelas como pista (aparecen poco a poco desde el segundo 18)
-	var estela := clampf((tiempo - 18.0) / 14.0, 0.0, 1.0)
+	# Estelas como pista (aparecen poco a poco desde el segundo t_estela)
+	var estela := clampf((tiempo - t_estela) / 14.0, 0.0, 1.0) if t_estela >= 0 else 0.0
 	if estela > 0.0:
 		for i in range(0, estrellas.size(), 2):
 			var e: Dictionary = estrellas[i]

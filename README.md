@@ -42,6 +42,40 @@ Los aliados que reúnes dan ventajas en algunos.
 | **Mecanismo** | Alinear anillos rúnicos acoplados (girar uno arrastra a otro) | *El último acertijo* (Aisha) y *No gracias Aisha* (Calipso) | Aisha muestra qué anillos están unidos |
 | **Combate** | Presionar la flecha indicada cuando el anillo llega al centro | *Entre las cenizas* (huida hacia Aisha) y *El duelo* | Gisela detiene golpes con sus flechas; en el duelo cada compañero da más tiempo de reacción |
 
+### Dificultad
+
+El jugador elige **Fácil**, **Normal** o **Difícil** al empezar una nueva partida, y puede
+cambiarla en *Opciones* (portada) o en el menú Esc, incluso con la introducción de un
+minijuego abierta. Es una opción global (se guarda en `user://opciones.json`).
+
+- **Fácil** es el juego original: usa `params` tal cual.
+- **Normal** y **Difícil** usan la sección `dificultad` de cada minijuego en `mundo.json`,
+  cuyos valores reemplazan a los de `params`:
+
+  ```json
+  "params": {"golpes": 6, "velocidad": 0.85, "zona": 0.22, "fallos": 4},
+  "dificultad": {
+    "normal": {"golpes": 7, "velocidad": 0.95, "zona": 0.18},
+    "dificil": {"golpes": 8, "velocidad": 1.1, "zona": 0.14, "fallos": 3}
+  }
+  ```
+- Después de 3 derrotas seguidas en un minijuego, la pantalla de reintento ofrece
+  **«Bajar a …»** un nivel de dificultad.
+
+Parámetros que se pueden ajustar (los comentarios al inicio de cada script los explican):
+
+| Minijuego | Parámetros |
+|---|---|
+| Forja | `golpes`, `velocidad`, `zona`, `fallos`, `bono_por_aliado`, `aceleracion` |
+| Tormenta | `duracion`, `vidas`, `ritmo_rocas`, `velocidad_rocas`, `apuntar`, `invulnerable` |
+| Estrella polar | `tiempo`, `giro`, `senuelos`, `castigo`, `pista1`, `pista2`, `estela` (`-1` = sin esa ayuda) |
+| Infusión | `meta`, `banda`, `cuantas_malas` |
+| Mecanismo | `anillos` (2 a 4), `mezcla` |
+| Combate | `objetivo`, `vidas`, `ventana`, `aviso_inicio`, `aviso_fin`, `fintas` (Thorgrim amaga y cambia de dirección) |
+
+Las pruebas automáticas revisan que cada clave de `dificultad` la use de verdad el script
+del minijuego (un error de tipeo hace fallar las pruebas) y que Fácil sea idéntico a `params`.
+
 Dónde se activa cada minijuego y su dificultad se configuran en `data/mundo.json`,
 sin tocar código. `antes_de` puede ser `""` (al entrar al pasaje), `"FIN"`
 (después del texto, antes de las opciones) o el comienzo de un párrafo del pasaje.

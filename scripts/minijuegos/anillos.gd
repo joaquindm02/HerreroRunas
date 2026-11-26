@@ -11,6 +11,8 @@ var n_anillos := 3
 var pos: Array = []          # paso actual de cada anillo (0 = alineado)
 var angulo_visual: Array = []
 var radios: Array = []
+## Grosor de cada anillo: más delgado con 4 anillos para que el interior no quede diminuto
+var ancho_banda := 64.0
 var runas: Array = []        # runas de cada anillo
 var enlaces: Dictionary = {} # anillo -> [[otro, signo]]
 var seleccionado := 0
@@ -23,9 +25,10 @@ var _fuente_runas: Font
 func _ready() -> void:
 	_fuente_runas = Tema.FUENTE_RUNAS
 	n_anillos = clampi(int(param("anillos", 3)), 2, 4)
+	ancho_banda = 64.0 if n_anillos <= 3 else 54.0
 	precargar_retratos([param("ayudante", "aisha")])
 	for i in n_anillos:
-		radios.append(280.0 - i * 70.0)
+		radios.append(280.0 - i * (ancho_banda + 6.0))
 		var r := []
 		var mezcla := RUNAS.duplicate()
 		mezcla.shuffle()
@@ -97,7 +100,7 @@ func _process(delta: float) -> void:
 func _anillo_en(p2: Vector2) -> int:
 	var d := p2.distance_to(CENTRO)
 	for i in n_anillos:
-		if d <= radios[i] and d > radios[i] - 64:
+		if d <= radios[i] and d > radios[i] - ancho_banda:
 			return i
 	return -1
 
@@ -143,7 +146,7 @@ func _draw() -> void:
 	var brillo_final := clampf(_resuelto * 2.0, 0.0, 1.0)
 	for i in n_anillos:
 		var r_ext: float = radios[i]
-		var r_int := r_ext - 64.0
+		var r_int := r_ext - ancho_banda
 		var sel := i == seleccionado and activo
 		var base := Color("#5a4630").lerp(Color("#7a5e3c"), float(i) / n_anillos)
 		draw_circle(CENTRO, r_ext, base.lightened(0.08 if sel else 0.0))
@@ -158,14 +161,14 @@ func _draw() -> void:
 			var col := Color("#ffd27a") if es_clave else Color("#d8c8a8", 0.75)
 			if brillo_final > 0:
 				col = col.lerp(Color("#fff2c0"), brillo_final)
-			var p2 := CENTRO + dir * (r_ext - 32)
+			var p2 := CENTRO + dir * (r_ext - ancho_banda / 2.0)
 			draw_set_transform(p2, a + PI / 2.0)
 			if es_clave:
 				draw_circle(Vector2.ZERO, 22, Color(1, 0.7, 0.2, 0.25 + 0.1 * sin(_tiempo * 4)))
 			draw_string(_fuente_runas, Vector2(-20, 12), runas[i][k], HORIZONTAL_ALIGNMENT_CENTER, 40, 34, col)
 			draw_set_transform(Vector2.ZERO)
 	# Centro
-	draw_circle(CENTRO, radios[n_anillos - 1] - 64, Color("#2a1e14"))
+	draw_circle(CENTRO, radios[n_anillos - 1] - ancho_banda, Color("#2a1e14"))
 	draw_circle(CENTRO, 30, Color("#8a6a44"))
 	# Marca superior
 	var y_marca: float = CENTRO.y - radios[0] - 18
@@ -177,8 +180,8 @@ func _draw() -> void:
 	if mostrar_enlaces:
 		for i in enlaces:
 			for e in enlaces[i]:
-				var y1: float = CENTRO.y + radios[i] - 32
-				var y2: float = CENTRO.y + radios[e[0]] - 32
+				var y1: float = CENTRO.y + radios[i] - ancho_banda / 2.0
+				var y2: float = CENTRO.y + radios[e[0]] - ancho_banda / 2.0
 				var x := CENTRO.x + 360
 				draw_line(Vector2(x, y1), Vector2(x, y2), Color("#ffd27a", 0.7), 3)
 				draw_circle(Vector2(x, y1), 6, Color("#ffd27a"))

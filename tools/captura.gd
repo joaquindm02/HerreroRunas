@@ -3,6 +3,8 @@ extends Node
 ##   godot --path . res://tools/captura.tscn -- --pasaje="La aldea de Klas" --pagina=2 --salida=/tmp/x.png
 ##   godot --path . res://tools/captura.tscn -- --minijuego=forja --segundos=2 --salida=/tmp/x.png
 ##   godot --path . res://tools/captura.tscn -- --escena=titulo --salida=/tmp/x.png
+##   godot --path . res://tools/captura.tscn -- --escena=titulo --abrir=nueva --salida=/tmp/x.png   (nueva / opciones / creditos)
+##   godot --path . res://tools/captura.tscn -- --minijuego=combate --dificultad=dificil --intro --salida=/tmp/x.png
 
 var args := {}
 
@@ -16,6 +18,9 @@ func _ready() -> void:
 		var e: Node = load("res://scenes/%s.tscn" % args["escena"]).instantiate()
 		add_child(e)
 		await _esperar(float(args.get("segundos", "1.5")))
+		if args.has("abrir"):
+			e.call("_" + args["abrir"])
+			await _esperar(0.6)
 	elif args.has("minijuego"):
 		var host = preload("res://scripts/minijuegos/host.gd").new()
 		add_child(host)
@@ -25,11 +30,11 @@ func _ready() -> void:
 					and (not args.has("pasaje") or c["pasaje"] == args["pasaje"]):
 				cfg = c
 				break
-		var p: Dictionary = cfg["params"].duplicate(true)
+		var p: Dictionary = Juego.params_minijuego(cfg, args.get("dificultad", ""))
 		p["aliados"] = int(args.get("aliados", "4"))
 		p["vars"] = {"gisela": true, "klas": true}
 		p["lista_aliados"] = ["klas", "gisela", "calipso", "aisha"]
-		host.iniciar(cfg["juego"], p)
+		host.iniciar(cfg["juego"], p, cfg)
 		if args.has("intro"):
 			await _esperar(0.8)
 		else:
