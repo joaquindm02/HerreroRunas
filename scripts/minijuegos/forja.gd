@@ -7,6 +7,12 @@ extends Minijuego
 ##         aceleracion (cuánto se acelera el indicador con cada golpe certero)
 
 const BARRA := Rect2(240, 560, 800, 34)
+const FONDO := "res://assets/minijuegos/mj_forja.png"
+const MARTILLO := "res://assets/minijuegos/sprite_martillo.png"
+## Centro de la cara del yunque dibujado en el fondo (donde se apoya la hoja)
+const YUNQUE := Vector2(590, 406)
+## Extremo del mango del martillo (punto de giro): la cabeza cae sobre la hoja
+const PIVOTE := Vector2(866, 350)
 
 var golpes_necesarios := 6
 var golpes := 0
@@ -37,6 +43,8 @@ func _ready() -> void:
 	zona_ancho = float(param("zona", 0.22)) + float(param("bono_por_aliado", 0.0)) * aliados()
 	zona_ancho = clamp(zona_ancho, 0.05, 0.5)
 	precargar_retratos(params.get("lista_aliados", []))
+	precargar(FONDO)
+	precargar(MARTILLO)
 	_nueva_zona()
 
 
@@ -99,7 +107,7 @@ func _golpear() -> void:
 		return
 	_martillo = 1.0
 	var distancia: float = abs(cursor - zona_centro)
-	var punta := Vector2(640, 430)
+	var punta := YUNQUE
 	if distancia <= zona_ancho / 2.0:
 		golpes += 1
 		var perfecto := distancia <= zona_ancho / 6.0
@@ -127,60 +135,57 @@ func _golpear() -> void:
 
 func _draw() -> void:
 	draw_set_transform(desplazamiento())
-	# Taller
-	fondo_degradado(Color("#1a1210"), Color("#3a2218"))
+	dibujar_fondo(FONDO)
+	# La fragua del fondo titila
 	var brillo_forja := 0.5 + 0.08 * sin(_tiempo * 6.0) + 0.05 * sin(_tiempo * 13.0)
-	draw_circle(Vector2(200, 380), 260, Color(1.0, 0.45, 0.15, 0.10 * brillo_forja * 2))
-	draw_rect(Rect2(90, 300, 220, 200), Color("#2a1c16"))
-	draw_rect(Rect2(120, 330, 160, 110), Color(1.0, 0.45 + 0.1 * brillo_forja, 0.12))
-	draw_rect(Rect2(120, 330, 160, 110), Color("#120c0a"), false, 6)
-	draw_rect(Rect2(0, 500, size.x, size.y - 500), Color("#1c1310"))
-	# Yunque
-	var yunque := PackedVector2Array([Vector2(480, 440), Vector2(820, 440), Vector2(780, 470), Vector2(700, 480),
-			Vector2(720, 520), Vector2(580, 520), Vector2(600, 480), Vector2(520, 470)])
-	draw_colored_polygon(yunque, Color("#3c3c44"))
-	draw_line(Vector2(480, 440), Vector2(820, 440), Color("#6a6a76"), 4)
+	brillo_suave(Vector2(150, 270), 260, Color(1.0, 0.5, 0.15, 0.3 * brillo_forja))
 	# Hoja sobre el yunque: pasa de rojo a acero según el progreso
+	var cx := YUNQUE.x
+	var cy := YUNQUE.y
 	var progreso := float(golpes) / golpes_necesarios
 	var caliente := Color(1.0, 0.55, 0.2).lerp(Color(1.0, 0.85, 0.5), _destello * 0.6)
 	var acero := Color("#9aa4b0") if not maestra else Color("#c8ccd6")
 	var c_hoja := caliente.lerp(acero, progreso * 0.75)
-	var largo := 200.0 + 160.0 * progreso
-	var hoja := PackedVector2Array([Vector2(640 - largo / 2, 432), Vector2(640 + largo / 2 - 30, 424),
-			Vector2(640 + largo / 2, 430), Vector2(640 + largo / 2 - 30, 438)])
+	var largo := 200.0 + 140.0 * progreso
+	var hoja := PackedVector2Array([Vector2(cx - largo / 2, cy + 2), Vector2(cx + largo / 2 - 30, cy - 6),
+			Vector2(cx + largo / 2, cy), Vector2(cx + largo / 2 - 30, cy + 8)])
+	if progreso < 0.6:
+		brillo_suave(Vector2(cx, cy), 90, Color(1.0, 0.5, 0.15, 0.6 * (1.0 - progreso)))
 	draw_colored_polygon(hoja, c_hoja)
-	draw_rect(Rect2(640 - largo / 2 - 46, 426, 46, 10), Color("#4a3020"))
-	draw_rect(Rect2(640 - largo / 2 - 6, 416, 8, 30), Color("#6a5a40"))
+	draw_polyline(hoja + PackedVector2Array([hoja[0]]), Color("#2a1a10", 0.6), 1.5)
+	draw_rect(Rect2(cx - largo / 2 - 46, cy - 4, 46, 10), Color("#4a3020"))
+	draw_rect(Rect2(cx - largo / 2 - 6, cy - 14, 8, 30), Color("#6a5a40"))
 	if maestra and progreso > 0.2:
 		# ondas de Aisha sobre el acero
 		var pts := PackedVector2Array()
 		for i in 40:
-			var x := 640 - largo / 2 + 10 + i * (largo - 50) / 40.0
-			pts.append(Vector2(x, 431 + sin(i * 0.9 + _tiempo) * 2.5))
+			var x := cx - largo / 2 + 10 + i * (largo - 50) / 40.0
+			pts.append(Vector2(x, cy + 1 + sin(i * 0.9 + _tiempo) * 2.5))
 		draw_polyline(pts, Color(1, 1, 1, 0.5 * progreso), 1.5)
 	if _destello > 0:
-		draw_circle(Vector2(640, 430), 60 * _destello, Color(1, 0.8, 0.4, 0.35 * _destello))
-	# Martillo
-	var ang := lerpf(0.9, -0.02, _martillo)
-	draw_set_transform(Vector2(905, 412) + desplazamiento(), ang)
-	draw_rect(Rect2(-250, -8, 260, 16), Color("#6b4a2c"))
-	draw_rect(Rect2(-290, -34, 56, 68), Color("#55555e"))
-	draw_rect(Rect2(-290, -34, 56, 68), Color("#2a2a30"), false, 3)
-	draw_set_transform(desplazamiento())
+		brillo_suave(Vector2(cx, cy), 80 * _destello, Color(1, 0.8, 0.4, 0.9 * _destello))
+	# Martillo: gira desde el extremo del mango, a la derecha del yunque
+	var t_martillo := tex(MARTILLO)
+	if t_martillo:
+		var tam := t_martillo.get_size() * 4.0
+		draw_set_transform(PIVOTE + desplazamiento(), lerpf(0.9, -0.02, _martillo))
+		draw_texture_rect(t_martillo, Rect2(-tam.x, -tam.y / 2.0, tam.x, tam.y), false)
+		draw_set_transform(desplazamiento())
 	# Chispas
 	for c in _chispas:
 		draw_circle(c["p"], 2.5, Color(1.0, 0.75, 0.3, clamp(c["t"] * 2, 0, 1)))
 	# Barra de ritmo
+	draw_rect(Rect2(200, 536, 880, 128), Color(Tema.FONDO, 0.78))
 	draw_rect(BARRA.grow(6), Color(Tema.FONDO, 0.9))
 	draw_rect(BARRA, Color("#2a201a"))
 	var zx := BARRA.position.x + (zona_centro - zona_ancho / 2) * BARRA.size.x
 	draw_rect(Rect2(zx, BARRA.position.y, zona_ancho * BARRA.size.x, BARRA.size.y), Color("#c89a3a"))
 	draw_rect(Rect2(zx + zona_ancho * BARRA.size.x / 3, BARRA.position.y, zona_ancho * BARRA.size.x / 3, BARRA.size.y), Color("#ffd27a"))
-	var cx := BARRA.position.x + cursor * BARRA.size.x
-	draw_rect(Rect2(cx - 4, BARRA.position.y - 14, 8, BARRA.size.y + 28), Tema.TEXTO)
+	var cur_x := BARRA.position.x + cursor * BARRA.size.x
+	draw_rect(Rect2(cur_x - 4, BARRA.position.y - 14, 8, BARRA.size.y + 28), Tema.TEXTO)
 	draw_rect(BARRA.grow(6), Tema.BORDE, false, 3)
 	# Marcador
-	texto_centrado(640, 70, params.get("titulo", "La forja"), 34, Tema.ACENTO, Tema.fuente_titulo())
+	dibujar_franja_titulo()
 	texto(Vector2(BARRA.position.x, 640), "Golpes: %d / %d" % [golpes, golpes_necesarios], 24, Tema.TEXTO)
 	texto(Vector2(BARRA.end.x - 300, 640), "Fallos: %d / %d" % [fallos, fallos_max - 1], 24, Tema.MALO if fallos > 0 else Tema.APAGADO, HORIZONTAL_ALIGNMENT_RIGHT, 300)
 	for t in _textos:
@@ -188,7 +193,8 @@ func _draw() -> void:
 	# Compañeros que ayudan en la espada maestra
 	var ids: Array = params.get("lista_aliados", [])
 	if maestra and ids.size() > 0:
-		texto(Vector2(40, 140), "Forjan contigo:", 20, Tema.APAGADO)
+		draw_rect(Rect2(28, 84, 24 + ids.size() * 60, 132), Color(Tema.FONDO, 0.8))
+		texto(Vector2(40, 112), "Forjan contigo:", 20, Tema.APAGADO)
 		for i in ids.size():
-			draw_texture_rect(retrato(ids[i]), Rect2(40 + i * 60, 152, 52, 52), false)
-			draw_rect(Rect2(40 + i * 60, 152, 52, 52), Tema.BORDE, false, 2)
+			draw_texture_rect(retrato(ids[i]), Rect2(40 + i * 60, 124, 52, 52), false)
+			draw_rect(Rect2(40 + i * 60, 124, 52, 52), Tema.BORDE, false, 2)

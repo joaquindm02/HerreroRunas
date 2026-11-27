@@ -12,6 +12,8 @@ const RUNAS := {"ᚠ": "F", "ᚢ": "U", "ᚦ": "TH", "ᚨ": "A", "ᚱ": "R", "�
 const TAM_CARTA := Vector2(118, 150)
 const SEPARACION := 14.0
 
+const FONDO := "res://assets/minijuegos/mj_anillos.png"
+
 var parejas := 6
 var vistazo := 2.5
 var intentos_max := 0
@@ -34,6 +36,7 @@ func _ready() -> void:
 	intentos_max = int(param("intentos", 0))
 	mostrar = float(param("mostrar", 1.0))
 	precargar_retratos(["hakan"])
+	precargar(FONDO)
 	var claves: Array = RUNAS.keys()
 	claves.shuffle()
 	var mazo: Array = []
@@ -132,14 +135,8 @@ func _gui_input(event: InputEvent) -> void:
 
 func _draw() -> void:
 	draw_set_transform(desplazamiento())
-	fondo_degradado(Color("#1a1410"), Color("#2e2216"))
-	# Estantes de la biblioteca
-	for y in [150, 330, 510]:
-		draw_rect(Rect2(0, y, 1280, 10), Color("#3a2a1a"))
-		for k in 40:
-			var x := k * 32.0 + float(y % 7)
-			draw_rect(Rect2(x, y - 40 - (k * 7) % 14, 22, 40 + (k * 7) % 14), Color("#2a2018").lightened(0.04 * (k % 3)))
-	draw_rect(Rect2(0, 0, 1280, 720), Color(0, 0, 0, 0.35))
+	# Una mesa de trabajo con pergaminos: las cartas de runas se reparten encima
+	dibujar_fondo(FONDO, 0.35)
 	for i in cartas.size():
 		_dibujar_carta(i)
 	# Hakan

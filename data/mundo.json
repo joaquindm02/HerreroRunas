@@ -568,6 +568,7 @@
       "juego": "tormenta",
       "params": {
         "titulo": "El mar del Ragnarök",
+        "mar": "ragnarok",
         "intro": "Klas no le quita los ojos a la estrella polar. Tú mantén el barco a flote entre las rocas y las olas del fin del mundo.",
         "duracion": 30,
         "vidas": 3,

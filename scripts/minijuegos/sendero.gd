@@ -7,6 +7,8 @@ extends Minijuego
 ##         te saca más de N casillas de ventaja; 0 = nunca espera), vidas,
 ##         ayuda (tras caer en una trampa, las huellas vuelven a aparecer)
 
+const FONDO := "res://assets/backgrounds/bosque.png"
+
 var origen := Vector2(240, 104)
 var columnas := 9
 var filas := 7
@@ -25,7 +27,6 @@ var jugador := Vector2i.ZERO
 var indice_jugador := 0       # casilla del camino más avanzada que pisó el jugador
 var gisela := 0               # índice de Gisela en el camino
 var _t_gisela := 0.0
-var _arboles: Array = []
 var _tiempo := 0.0
 var _aviso := ""
 var _aviso_t := 0.0
@@ -43,11 +44,10 @@ func _ready() -> void:
 	vidas = vidas_max
 	ayuda = bool(param("ayuda", true))
 	precargar_retratos(["gisela", "asvald"])
+	precargar(FONDO)
 	_generar_camino()
 	jugador = camino[0]
 	huellas[camino[0]] = duracion_huella
-	for i in 26:
-		_arboles.append({"p": Vector2(_rng.randf_range(0, 1280), _rng.randf_range(60, 720)), "r": _rng.randf_range(30, 70)})
 
 
 ## Camino aleatorio de la fila de abajo a la de arriba, con desvíos laterales.
@@ -167,9 +167,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _draw() -> void:
 	draw_set_transform(desplazamiento())
-	fondo_degradado(Color("#0a120c"), Color("#16241a"))
-	for a in _arboles:
-		draw_circle(a["p"], a["r"], Color("#0c1a10"))
+	# El bosque de Gisela, oscurecido: el tablero del sendero va encima
+	dibujar_fondo(FONDO, 0.55)
 	# Tablero: suelo del bosque
 	for y in filas:
 		for x in columnas:

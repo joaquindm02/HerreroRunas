@@ -11,7 +11,6 @@ var tiempo_max := 40.0
 var tiempo := 0.0
 var polar := Vector2.ZERO
 var estrellas: Array = []    # {r, a, brillo, fase}
-var nubes: Array = []
 var velocidad_giro := 0.16
 var errores: Array = []      # {pos, t}
 var _encontrada := 0.0
@@ -22,6 +21,12 @@ var t_pista1 := 12.0
 var t_pista2 := 22.0
 var t_estela := 18.0
 
+const FONDO := "res://assets/minijuegos/mj_estrellas.png"
+## Perfil de la aldea y las montañas del fondo (x, y): las estrellas que bajan de esta
+## línea quedan ocultas detrás del paisaje.
+const HORIZONTE := [Vector2(0, 470), Vector2(70, 440), Vector2(280, 470), Vector2(330, 555),
+		Vector2(480, 572), Vector2(640, 578), Vector2(1280, 572)]
+
 
 func _ready() -> void:
 	tiempo_max = float(param("tiempo", 40))
@@ -31,8 +36,9 @@ func _ready() -> void:
 	t_pista1 = float(param("pista1", 12.0))
 	t_pista2 = float(param("pista2", 22.0))
 	t_estela = float(param("estela", 18.0))
+	precargar(FONDO)
 	polar = Vector2(_rng.randf_range(380, 900), _rng.randf_range(230, 420))
-	for i in 110:
+	for i in 130:
 		var pos := Vector2(_rng.randf_range(20, 1260), _rng.randf_range(80, 700))
 		var off := pos - polar
 		if off.length() < 50:
@@ -41,9 +47,6 @@ func _ready() -> void:
 		if i < senuelos:
 			brillo = 1.0   # señuelos tan brillantes como la polar
 		estrellas.append({"r": off.length(), "a": off.angle(), "brillo": brillo, "fase": _rng.randf() * TAU})
-	for i in 6:
-		nubes.append({"pos": Vector2(_rng.randf_range(-200, 1280), _rng.randf_range(120, 640)),
-				"tam": Vector2(_rng.randf_range(180, 320), _rng.randf_range(50, 90)), "v": _rng.randf_range(16, 34)})
 
 
 func texto_controles() -> String:
@@ -57,10 +60,6 @@ func _process(delta: float) -> void:
 		return
 	for e in estrellas:
 		e["fase"] += delta * 3.0
-	for n in nubes:
-		n["pos"].x += n["v"] * delta
-		if n["pos"].x > 1400:
-			n["pos"].x = -360
 	for er in errores:
 		er["t"] -= delta
 	errores = errores.filter(func(er): return er["t"] > 0)
@@ -96,17 +95,41 @@ func _pos_estrella(e: Dictionary, a: float) -> Vector2:
 	return polar + Vector2(cos(a), sin(a)) * e["r"]
 
 
+func _horizonte_en(x: float) -> float:
+	for i in HORIZONTE.size() - 1:
+		var a: Vector2 = HORIZONTE[i]
+		var b: Vector2 = HORIZONTE[i + 1]
+		if x <= b.x:
+			return lerpf(a.y, b.y, clampf((x - a.x) / (b.x - a.x), 0.0, 1.0))
+	return HORIZONTE[-1].y
+
+
+func _visible(p2: Vector2) -> bool:
+	return p2.y < _horizonte_en(p2.x) - 4.0
+
+
 func _draw() -> void:
-	fondo_degradado(Color("#060814"), Color("#1c1c3a"))
+	dibujar_fondo(FONDO)
 	# Estelas como pista (aparecen poco a poco desde el segundo t_estela)
 	var estela := clampf((tiempo - t_estela) / 14.0, 0.0, 1.0) if t_estela >= 0 else 0.0
 	if estela > 0.0:
 		for i in range(0, estrellas.size(), 2):
 			var e: Dictionary = estrellas[i]
 			var largo := 0.9 * estela
-			draw_arc(polar, e["r"], e["a"] - largo, e["a"], 24, Color(0.7, 0.75, 1.0, 0.18 * e["brillo"]), 1.5)
+			var col := Color(0.7, 0.75, 1.0, 0.18 * e["brillo"])
+			var previo := Vector2.INF
+			for k in 25:
+				var p2 := _pos_estrella(e, e["a"] - largo + largo * k / 24.0)
+				if _visible(p2):
+					if previo != Vector2.INF:
+						draw_line(previo, p2, col, 1.5)
+					previo = p2
+				else:
+					previo = Vector2.INF
 	for e in estrellas:
 		var p2 := _pos_estrella(e, e["a"])
+		if not _visible(p2):
+			continue
 		var b: float = e["brillo"] * (0.75 + 0.25 * sin(e["fase"]))
 		draw_circle(p2, 1.2 + 2.0 * e["brillo"], Color(1, 1, 0.92, b))
 		if e["brillo"] > 0.9:
@@ -120,24 +143,9 @@ func _draw() -> void:
 		var r := 20 + _encontrada * 80
 		draw_arc(polar, r, 0, TAU, 48, Color(1, 0.85, 0.4, maxf(0, 1 - _encontrada)), 3)
 		draw_circle(polar, 10, Color(1, 0.85, 0.4, 0.5))
-	# Nubes
-	for n in nubes:
-		var c := Color("#2a2440", 0.85)
-		var p0: Vector2 = n["pos"]
-		var t: Vector2 = n["tam"]
-		draw_circle(p0 + Vector2(t.x * 0.3, t.y * 0.5), t.y * 0.6, c)
-		draw_circle(p0 + Vector2(t.x * 0.55, t.y * 0.35), t.y * 0.75, c)
-		draw_circle(p0 + Vector2(t.x * 0.8, t.y * 0.55), t.y * 0.55, c)
-		draw_rect(Rect2(p0 + Vector2(t.x * 0.3, t.y * 0.45), Vector2(t.x * 0.5, t.y * 0.5)), c)
 	for er in errores:
 		draw_arc(er["pos"], 18, 0, TAU, 24, Color(Tema.MALO, er["t"]), 3)
 		texto_centrado(er["pos"].x, er["pos"].y - 26, "Esa se movió...", 20, Color(Tema.MALO, er["t"]))
-	# Horizonte con la aldea de Klas
-	var horizonte := PackedVector2Array([Vector2(0, 720), Vector2(0, 660)])
-	for x in range(0, 1300, 40):
-		horizonte.append(Vector2(x, 650 + sin(x * 0.01) * 14))
-	horizonte.append(Vector2(1280, 720))
-	draw_colored_polygon(horizonte, Color("#0a0a12"))
 	# HUD
 	draw_rect(Rect2(0, 0, 1280, 64), Color(Tema.FONDO, 0.75))
 	texto(Vector2(30, 42), params.get("titulo", "La estrella polar"), 30, Tema.ACENTO, HORIZONTAL_ALIGNMENT_LEFT, -1, Tema.fuente_titulo())

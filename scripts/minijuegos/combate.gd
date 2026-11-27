@@ -15,6 +15,10 @@ const DIRECCIONES := {
 	"abajo": {"accion": "ui_down", "flecha": "↓", "vec": Vector2(0, 1)},
 }
 const CENTRO := Vector2(640, 420)
+## La huida ocurre en la Forja de Hefesto; el duelo, frente a la aldea en la batalla final.
+const FONDO_HUIDA := "res://assets/backgrounds/forja_hefesto.png"
+const FONDO_DUELO := "res://assets/backgrounds/batalla.png"
+const MARTILLO := "res://assets/minijuegos/sprite_martillo_thorgrim.png"
 
 var modo := "huida"
 var objetivo := 8
@@ -51,6 +55,9 @@ func _ready() -> void:
 	aviso_fin = float(param("aviso_fin", 0.72))
 	fintas = float(param("fintas", 0.0))
 	precargar_retratos(["thorgrim", "aisha", "asvald"])
+	precargar(FONDO_HUIDA)
+	precargar(FONDO_DUELO)
+	precargar(MARTILLO)
 	if modo == "duelo":
 		ventana += 0.025 * aliados()
 
@@ -178,14 +185,9 @@ func _terminar_ataque() -> void:
 
 func _draw() -> void:
 	draw_set_transform(desplazamiento())
+	dibujar_fondo(FONDO_HUIDA if modo == "huida" else FONDO_DUELO, 0.35)
 	if modo == "huida":
-		fondo_degradado(Color("#1a0e0a"), Color("#3a1c12"))
-		for k in 7:
-			var x := 80 + k * 190.0
-			draw_rect(Rect2(x, 120, 40, 520), Color("#2a1a14"))
-	else:
-		fondo_degradado(Color("#5a1410"), Color("#d8d0d0"))
-	draw_rect(Rect2(0, 626, 1280, 94), Color("#1a1210") if modo == "huida" else Color("#c8c0c4"))
+		draw_rect(Rect2(0, 626, 1280, 94), Color(Tema.FONDO, 0.75))   # camino hacia Aisha
 	# Thorgrim
 	var thor := retrato("thorgrim")
 	var empuje := Vector2.ZERO
@@ -198,12 +200,11 @@ func _draw() -> void:
 	draw_rect(Rect2(r_thor.position.x, r_thor.end.y + 6, r_thor.size.x, 38), Color(Tema.FONDO, 0.85))
 	texto_centrado(r_thor.get_center().x, r_thor.end.y + 34, "Thorgrim", 24, Tema.ACENTO, Tema.fuente_titulo())
 	# Martillo (en duelo, con grietas)
-	var mart := Rect2(CENTRO.x + 170, 110, 70, 110)
-	draw_rect(Rect2(mart.position.x + 28, mart.end.y, 14, 120), Color("#6b4a2c"))
-	draw_rect(mart, Color("#55555e"))
-	draw_rect(mart, Color("#2a2a30"), false, 3)
+	var pos_martillo := Vector2(CENTRO.x + 210, 190)
+	dibujar_sprite(MARTILLO, pos_martillo, 3.0)
+	var cabeza := pos_martillo + Vector2(0, -62)   # centro de la cabeza del martillo
 	for g in _grietas:
-		var c: Vector2 = mart.get_center() + g[0]
+		var c: Vector2 = cabeza + g[0] * Vector2(1.4, 0.8)
 		var a: float = g[1]
 		draw_polyline(PackedVector2Array([c, c + Vector2(cos(a), sin(a)) * 18, c + Vector2(cos(a + 0.6), sin(a + 0.6)) * 30]), Color("#120c0a"), 2)
 	# Indicador del ataque

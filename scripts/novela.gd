@@ -50,6 +50,10 @@ func _ready() -> void:
 	sombra.texture = gt
 	caja.add_theme_stylebox_override("panel", Tema.caja(Color(Tema.PANEL, 0.93), Tema.BORDE, 2, 10, 22))
 	marco.add_theme_stylebox_override("panel", Tema.caja(Tema.FONDO, Tema.ACENTO, 2, 4, 2))
+	# Contorno para que el indicador de fase se lea sobre fondos claros
+	etiqueta_fase.add_theme_constant_override("outline_size", 6)
+	etiqueta_fase.add_theme_color_override("font_outline_color", Color(Tema.FONDO, 0.9))
+	etiqueta_fase.add_theme_color_override("font_color", Tema.TEXTO)
 	boton_inventario.pressed.connect(abrir_inventario)
 	boton_menu.pressed.connect(abrir_menu)
 	Juego.inventario_cambiado.connect(_actualizar_boton_inventario)

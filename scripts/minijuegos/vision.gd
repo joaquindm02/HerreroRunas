@@ -15,6 +15,8 @@ const COLORES := [Color("#e0803a"), Color("#c0503a"), Color("#d8b050"), Color("#
 const NOTAS := [1.0, 1.12, 1.26, 1.33, 1.5, 1.68, 1.89, 2.0]
 const CENTRO := Vector2(640, 380)
 
+const FONDO := "res://assets/backgrounds/casa_ralf.png"
+
 var n_runas := 4
 var rondas := 4
 var velocidad := 0.8
@@ -43,6 +45,7 @@ func _ready() -> void:
 	errores_max = maxi(1, int(param("errores", 3)))
 	repetir = bool(param("repetir", true))
 	precargar_retratos(["ralf"])
+	precargar(FONDO)
 	for i in n_runas:
 		_brillo.append(0.0)
 
@@ -173,16 +176,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _draw() -> void:
 	draw_set_transform(desplazamiento())
-	fondo_degradado(Color("#120c0c"), Color("#2a1810"))
-	# Fuego de Ralf
+	# La casa de Ralf; el fuego del fondo titila
+	dibujar_fondo(FONDO, 0.55)
 	var llama := 0.5 + 0.1 * sin(_tiempo * 7.0) + 0.06 * sin(_tiempo * 13.0)
-	draw_circle(Vector2(640, 600), 220, Color(1.0, 0.45, 0.15, 0.10 * llama * 2))
-	for k in 5:
-		var x := 600.0 + k * 20.0
-		var alto := 60.0 + 30.0 * sin(_tiempo * 5.0 + k * 1.3)
-		draw_colored_polygon(PackedVector2Array([Vector2(x - 14, 640), Vector2(x + 14, 640), Vector2(x, 640 - alto)]),
-				Color(1.0, 0.55 + 0.1 * k / 5.0, 0.15, 0.85))
-	draw_rect(Rect2(560, 636, 160, 14), Color("#3a2418"))
+	brillo_suave(Vector2(640, 420), 260, Color(1.0, 0.45, 0.15, 0.35 * llama))
 	# Ralf
 	var r := Rect2(40, 150, 150, 150)
 	draw_rect(r.grow(4), Tema.BORDE)

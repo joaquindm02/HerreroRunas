@@ -6,6 +6,7 @@ extends Minijuego
 const SECTORES := 8
 const RUNAS := ["ᚠ", "ᚢ", "ᚦ", "ᚨ", "ᚱ", "ᚲ", "ᚷ", "ᚹ", "ᚺ", "ᚾ", "ᛁ", "ᛃ", "ᛇ", "ᛈ", "ᛉ", "ᛊ", "ᛏ", "ᛒ", "ᛖ", "ᛗ", "ᛚ", "ᛜ", "ᛞ", "ᛟ"]
 const CENTRO := Vector2(640, 400)
+const FONDO := "res://assets/minijuegos/mj_anillos.png"
 
 var n_anillos := 3
 var pos: Array = []          # paso actual de cada anillo (0 = alineado)
@@ -24,6 +25,7 @@ var _fuente_runas: Font
 
 func _ready() -> void:
 	_fuente_runas = Tema.FUENTE_RUNAS
+	precargar(FONDO)
 	n_anillos = clampi(int(param("anillos", 3)), 2, 4)
 	ancho_banda = 64.0 if n_anillos <= 3 else 54.0
 	precargar_retratos([param("ayudante", "aisha")])
@@ -138,7 +140,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _draw() -> void:
-	fondo_degradado(Color("#2a1a12"), Color("#120c0a"))
+	dibujar_fondo(FONDO, 0.2)
 	# Tabla de metal
 	draw_circle(CENTRO, 320, Color("#4a3a2a"))
 	draw_circle(CENTRO, 312, Color("#6a5236"))
@@ -186,10 +188,11 @@ func _draw() -> void:
 				draw_line(Vector2(x, y1), Vector2(x, y2), Color("#ffd27a", 0.7), 3)
 				draw_circle(Vector2(x, y1), 6, Color("#ffd27a"))
 				draw_circle(Vector2(x, y2), 6, Color("#ffd27a"))
+				draw_rect(Rect2(x + 8, (y1 + y2) / 2 - 12, 104, 28), Color(Tema.FONDO, 0.8))
 				texto(Vector2(x + 14, (y1 + y2) / 2 + 8), "arrastra " + ("→" if e[1] > 0 else "←"), 18, Color("#ffd27a"))
 	# HUD
-	texto(Vector2(40, 60), params.get("titulo", "El mecanismo"), 32, Tema.ACENTO, HORIZONTAL_ALIGNMENT_LEFT, -1, Tema.fuente_titulo())
-	texto(Vector2(40, 100), "Movimientos: %d" % movimientos, 22, Tema.APAGADO)
+	dibujar_franja_titulo()
+	texto(Vector2(940, 42), "Movimientos: %d" % movimientos, 22, Tema.APAGADO, HORIZONTAL_ALIGNMENT_RIGHT, 300)
 	var ayudante: String = param("ayudante", "aisha")
 	var tex := retrato(ayudante)
 	if tex:
@@ -198,4 +201,5 @@ func _draw() -> void:
 		var frase := "«Gira el de afuera primero...»" if ayudante == "aisha" else "«Creo que... uno mueve al otro.»"
 		if movimientos < 4 and ayudante == "calipso":
 			frase = "«Déjame intentarlo...»"
+		draw_rect(Rect2(30, 664, 330, 38), Color(Tema.FONDO, 0.8))
 		texto(Vector2(40, 690), frase, 20, Tema.TEXTO)

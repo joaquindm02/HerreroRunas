@@ -3,7 +3,8 @@ extends Minijuego
 ## params: duracion (segundos), vidas, ritmo_rocas (multiplica cuántas rocas
 ##         aparecen), velocidad_rocas (multiplica su velocidad), apuntar
 ##         (probabilidad de que una roca venga hacia el barco), invulnerable
-##         (segundos de gracia después de un choque), victoria (mensaje al ganar)
+##         (segundos de gracia después de un choque), victoria (mensaje al ganar),
+##         mar ("tormenta" o "ragnarok": colores del mar)
 
 var duracion := 30.0
 var tiempo := 0.0
@@ -13,7 +14,7 @@ var vidas_max := 3
 var barco_x := 640.0
 var barco_vel := 0.0
 var invulnerable := 0.0
-var rocas: Array = []     # {pos, r, puntos}
+var rocas: Array = []     # {pos, r, escala, rot, giro}
 var olas: Array = []      # {y, dir, fuerza}
 var lluvia: Array = []
 var _spawn_roca := 0.0
@@ -21,7 +22,6 @@ var _spawn_ola := 2.0
 var _rayo := 0.0
 var _proximo_rayo := 3.0
 var _desplazamiento_mar := 0.0
-var _remo := 0.0
 var ritmo_rocas := 1.0
 var velocidad_rocas := 1.0
 var apuntar := 0.35
@@ -29,9 +29,19 @@ var gracia := 1.4
 
 const Y_BARCO := 560.0
 const ORILLA := 150.0
+const BARCO := "res://assets/minijuegos/sprite_barco.png"
+## Colores del mar: [arriba, abajo, líneas de agua, espuma, lluvia]
+const MARES := {
+	"tormenta": [Color("#0c1620"), Color("#14283a"), Color("#2a4a62"), Color("#cfe2f0"), Color("#9fb4c8")],
+	"ragnarok": [Color("#1e0806"), Color("#3a100a"), Color("#6a2416"), Color("#f0c8a8"), Color("#c88870")],
+}
+var _mar: Array = MARES["tormenta"]
+const ROCA := "res://assets/minijuegos/sprite_roca.png"
 
 
 func _ready() -> void:
+	precargar(BARCO)
+	precargar(ROCA)
 	duracion = float(param("duracion", 30))
 	vidas_max = int(param("vidas", 3))
 	vidas = vidas_max
@@ -39,6 +49,7 @@ func _ready() -> void:
 	velocidad_rocas = float(param("velocidad_rocas", 1.0))
 	apuntar = float(param("apuntar", 0.35))
 	gracia = float(param("invulnerable", 1.4))
+	_mar = MARES.get(param("mar", "tormenta"), MARES["tormenta"])
 	for i in 160:
 		lluvia.append(Vector2(_rng.randf_range(0, 1280), _rng.randf_range(0, 720)))
 
@@ -69,7 +80,6 @@ func _process(delta: float) -> void:
 	if Input.is_physical_key_pressed(KEY_D):
 		entrada += 1.0
 	entrada = clampf(entrada, -1.0, 1.0)
-	_remo += delta * (6.0 if entrada != 0.0 else 2.0)
 	barco_vel = lerpf(barco_vel, entrada * 520.0, minf(delta * 5.0, 1.0))
 	# Olas que empujan
 	for o in olas:
@@ -83,16 +93,16 @@ func _process(delta: float) -> void:
 	_spawn_roca -= delta
 	if _spawn_roca <= 0:
 		_spawn_roca = lerpf(1.1, 0.45, dificultad) * _rng.randf_range(0.7, 1.3) / ritmo_rocas
-		var r := _rng.randf_range(28, 56)
-		var puntos := PackedVector2Array()
-		for k in 9:
-			var a := TAU * k / 9.0
-			puntos.append(Vector2(cos(a), sin(a)) * r * _rng.randf_range(0.7, 1.15))
+		# Escala entera (x2, x3 o x4) para que los píxeles del sprite queden parejos
+		var escala := _rng.randi_range(2, 4)
+		var r := 13.0 * escala
 		# A veces apunta al barco para que no se pueda quedar quieto
 		var x := barco_x + _rng.randf_range(-60, 60) if _rng.randf() < apuntar else _rng.randf_range(ORILLA + 30, 1280 - ORILLA - 30)
-		rocas.append({"pos": Vector2(x, -60), "r": r, "puntos": puntos})
+		rocas.append({"pos": Vector2(x, -60), "r": r, "escala": escala, "rot": _rng.randf() * TAU,
+				"giro": _rng.randf_range(-1.2, 1.2)})
 	for roca in rocas:
 		roca["pos"].y += (280.0 + dificultad * 200.0) * velocidad_rocas * delta
+		roca["rot"] += roca["giro"] * delta
 		if invulnerable <= 0 and roca["pos"].distance_to(Vector2(barco_x, Y_BARCO)) < roca["r"] + 30:
 			_chocar()
 	rocas = rocas.filter(func(rr): return rr["pos"].y < 800)
@@ -126,14 +136,14 @@ func _chocar() -> void:
 func _draw() -> void:
 	draw_set_transform(desplazamiento())
 	# Mar visto desde arriba
-	fondo_degradado(Color("#0c1620"), Color("#14283a"))
+	fondo_degradado(_mar[0], _mar[1])
 	var paso := 46.0
 	var off := fmod(_desplazamiento_mar, paso)
 	for i in 18:
 		var y := -paso + i * paso + off
 		for x in range(0, 1280, 80):
 			var ox := sin((y + x) * 0.02 + tiempo) * 12
-			draw_line(Vector2(x + ox, y), Vector2(x + ox + 34, y), Color("#2a4a62"), 2)
+			draw_line(Vector2(x + ox, y), Vector2(x + ox + 34, y), _mar[2], 2)
 	# Acantilados a los lados
 	for lado in [0, 1]:
 		var pts := PackedVector2Array()
@@ -148,7 +158,7 @@ func _draw() -> void:
 		draw_polyline(pts.slice(1, pts.size() - 1), Color("#d8e4ee", 0.6), 3)
 	# Olas
 	for o in olas:
-		var col := Color("#cfe2f0", 0.85)
+		var col := Color(_mar[3], 0.85)
 		for x in range(int(ORILLA), int(1280 - ORILLA), 24):
 			var y: float = o["y"] + sin(x * 0.05) * 6
 			draw_line(Vector2(x, y), Vector2(x + 16, y - 4 * o["dir"]), col, 4)
@@ -156,16 +166,13 @@ func _draw() -> void:
 		texto_centrado(flecha_x, o["y"] - 14, "»»»" if o["dir"] > 0 else "«««", 28, Color("#e8f2fa", 0.8))
 	# Rocas
 	for roca in rocas:
-		var pts: PackedVector2Array = roca["puntos"]
-		var t := Transform2D(0, roca["pos"])
-		draw_colored_polygon(t * pts, Color("#3a3a40"))
-		draw_polyline(t * (pts + PackedVector2Array([pts[0]])), Color("#e0ecf4", 0.7), 3)
+		dibujar_sprite(ROCA, roca["pos"], roca["escala"], roca["rot"])
 	# Barco
 	if invulnerable <= 0 or int(invulnerable * 10) % 2 == 0:
 		_dibujar_barco(Vector2(barco_x, Y_BARCO), barco_vel / 520.0 * 0.25)
 	# Lluvia
 	for g in lluvia:
-		draw_line(g, g + Vector2(-6, 18), Color("#9fb4c8", 0.45), 1)
+		draw_line(g, g + Vector2(-6, 18), Color(_mar[4], 0.45), 1)
 	if _rayo > 0:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(0.85, 0.9, 1.0, 0.35 * _rayo))
 	# HUD
@@ -180,27 +187,8 @@ func _draw() -> void:
 
 
 func _dibujar_barco(c: Vector2, inclinacion: float) -> void:
-	var t := Transform2D(inclinacion, c)
-	var casco := PackedVector2Array([Vector2(0, -78), Vector2(22, -40), Vector2(26, 30), Vector2(0, 70),
-			Vector2(-26, 30), Vector2(-22, -40)])
-	draw_colored_polygon(t * casco, Color("#5a3a24"))
-	draw_polyline(t * (casco + PackedVector2Array([casco[0]])), Color("#2a1a10"), 3)
-	# Escudos
-	for i in 5:
-		var y := -30 + i * 16.0
-		for lado in [-1, 1]:
-			draw_circle(t * Vector2(lado * 24, y), 6, Color("#b03a2e") if i % 2 == 0 else Color("#d8c8a0"))
-	# Vela
-	draw_colored_polygon(t * _rect(-30, -8, 60, 14), Color("#e8dcc8"))
-	for i in 4:
-		draw_colored_polygon(t * _rect(-30 + i * 16, -8, 8, 14), Color("#b03a2e"))
-	# Remos
-	var r := sin(_remo) * 10
-	for i in 3:
-		var y := -10 + i * 20.0
-		draw_line(t * Vector2(-24, y), t * Vector2(-54, y + r), Color("#8a6a44"), 3)
-		draw_line(t * Vector2(24, y), t * Vector2(54, y + r), Color("#8a6a44"), 3)
-
-
-func _rect(x: float, y: float, w: float, h: float) -> PackedVector2Array:
-	return PackedVector2Array([Vector2(x, y), Vector2(x + w, y), Vector2(x + w, y + h), Vector2(x, y + h)])
+	# Estela de espuma detrás del barco
+	for k in 4:
+		var y := c.y + 70 + k * 16
+		draw_line(Vector2(c.x - 10 - k * 6, y), Vector2(c.x + 10 + k * 6, y), Color("#cfe2f0", 0.35 - k * 0.07), 3)
+	dibujar_sprite(BARCO, c, 3.0, inclinacion)

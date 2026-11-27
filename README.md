@@ -174,8 +174,9 @@ Para pasajes nuevos hay que:
 
 ```
 assets/
-  backgrounds/   fondos 320x180 (portada.png es el arte original; el resto son placeholders)
-  portraits/     retratos 96x96 (los 9 originales + 6 placeholders)
+  backgrounds/   fondos 320x180 (portada.png es el arte original; el resto, generados con IA)
+  portraits/     retratos 96x96 (los 9 originales + 6 generados con IA)
+  minijuegos/    fondos y sprites de los minijuegos (generados con IA)
   items/         íconos de objetos 64x64 (originales)
   audio/         sonidos del repositorio + 3 recortes cortos (clang, crash, sword_hit)
   fonts/         Alegreya, Cinzel y Noto Sans Runic (licencia OFL)
@@ -192,7 +193,9 @@ scripts/
   ui/                 tema, inventario, menú de pausa
 tools/
   twee_a_json.py          convertidor Twine -> JSON
-  generar_placeholders.py fondos y retratos provisorios
+  pixelar.py              convierte imágenes (de IA o no) al pixel art del juego
+  prompts_arte.md         guía de estilo y prompts para generar arte
+  generar_placeholders.py fondos y retratos provisorios (solo crea los que falten)
   pruebas.tscn            pruebas automáticas (ver abajo)
   captura.tscn            herramienta para sacar capturas
   generar_tema.tscn       regenera assets/tema.tres
@@ -219,15 +222,36 @@ Las pruebas revisan que:
 - «Volver a la última decisión» lleve a la decisión correcta con el estado de ese momento;
 - «Volver a Italia con Ottavio» no pierda a Ottavio al rehacer el camino.
 
-## Placeholders: material pendiente
+## Arte
 
-### Fondos de escena (22)
+| Qué | Origen |
+|---|---|
+| Portada, 9 retratos principales, 9 íconos de objetos | Arte original del equipo |
+| 22 fondos de escena, 6 retratos secundarios (`padre`, `madre`, `sigrid`, `anciano`, `abuelo`, `guardia`) | Generados con IA (ChatGPT) a partir de una guía de estilo escrita sobre el arte original |
+| Fondos y objetos de los minijuegos (`assets/minijuegos/`) | Generados con IA (ChatGPT), igual que los anteriores |
 
-Son dibujos procedurales para que el juego se vea completo. Para reemplazar uno,
-basta con poner un PNG con el **mismo nombre** en `assets/backgrounds/`.
-Se recomienda 320x180 en pixel art, igual que la portada, que se escala exacto a 1280x720.
-**Importante:** la caja de texto tapa aproximadamente el tercio inferior de la pantalla,
-así que lo importante del dibujo debe ir en la parte de arriba.
+Todo el arte generado pasa por `tools/pixelar.py`, que replica la receta del arte original:
+recorta al formato, reduce a 320x180 (fondos) o 96x96 (retratos) y deja 24–32 colores.
+Los sprites de los minijuegos conservan la transparencia y se dibujan a escala 4, igual
+que los fondos (320x180 → 1280x720).
+
+### Reemplazar o agregar una imagen
+
+1. Generarla con los prompts de `tools/prompts_arte.md` (ahí está la guía de estilo).
+2. Convertirla con el nombre del asset que reemplaza:
+   ```
+   python3 tools/pixelar.py nueva/bosque.png --brillo 0.85 --vista vistas/
+   ```
+   Los ajustes usados con lo que entregó ChatGPT fueron: fondos `--brillo 0.85`,
+   retratos `--realce -1 --brillo 0.8` (salían más saturados y claros que los originales),
+   sprites sin ajustes.
+3. Abrir Godot: reimporta la imagen solo.
+
+El script no sobrescribe el arte original sin `--forzar`, y `tools/generar_placeholders.py`
+ya no pisa imágenes existentes (solo crea las que falten).
+
+**Importante para los fondos:** la caja de texto tapa aproximadamente el tercio inferior
+de la pantalla, así que lo importante del dibujo debe ir en la parte de arriba.
 
 | Archivo | Pasajes |
 |---|---|
@@ -255,18 +279,33 @@ así que lo importante del dibujo debe ir en la parte de arriba.
 | `aldea_paz.png` | Los tres finales de victoria |
 
 Las escenas del taller (`herreria`) usan la portada original.
-
-### Retratos secundarios (6, 96x96)
-
-`padre.png`, `madre.png`, `sigrid.png`, `anciano.png` (sabio de la aldea de Klas),
-`abuelo.png` (abuelo de Aisha) y `guardia.png`, en `assets/portraits/`.
 «Una voz entre la gente» no tiene retrato (solo muestra el nombre).
 
-### Arte de los minijuegos
+### Pendiente
 
-Los minijuegos se dibujan por código (`_draw()`): yunque, martillo, barco, rocas,
-hierbas, anillos y estrellas. Usan los retratos originales donde corresponde.
-Se pueden reemplazar por sprites si quieren más detalle.
+- `bosque.png` y `desierto_noche.png` tienen azules y morados más saturados que el resto;
+  se pueden regenerar pidiendo un bosque de día con rayos de sol.
+- Expresiones de los personajes: no están implementadas. ChatGPT entregó solo algunas
+  de Asvald, y su cara no coincide con el retrato original.
+
+### Minijuegos
+
+Cada minijuego tiene un fondo con el mismo estilo que la novela:
+
+| Minijuego | Fondo | Sprites |
+|---|---|---|
+| Forja | `minijuegos/mj_forja` | martillo |
+| Tormenta | mar dibujado por código (azul; rojo con `"mar": "ragnarok"`) | barco, rocas |
+| Estrella polar | `minijuegos/mj_estrellas` | — |
+| Infusión | `minijuegos/mj_hierbas` | 8 hierbas, caldero |
+| Mecanismo | `minijuegos/mj_anillos` | — |
+| Palabras de Hakan | `minijuegos/mj_anillos` | — |
+| Visión | `backgrounds/casa_ralf` | — |
+| Sendero / Lobos | `backgrounds/bosque` | — |
+| Defensa de la aldea / Duelo | `backgrounds/batalla` | martillo de Thorgrim (duelo) |
+| Huida | `backgrounds/forja_hefesto` | martillo de Thorgrim | Lo que se mueve o reacciona (la hoja al rojo,
+la barra de ritmo, las estrellas, los anillos rúnicos, las llamas, el mar de la tormenta)
+se sigue dibujando por código en `_draw()`, encima del arte.
 
 ### Audio
 

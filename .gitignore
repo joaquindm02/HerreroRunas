@@ -8,3 +8,6 @@ export/
 # Python
 __pycache__/
 *.pyc
+
+# Imágenes de IA sin procesar (ver tools/prompts_arte.md)
+arte_ia/

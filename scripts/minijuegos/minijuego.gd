@@ -136,3 +136,48 @@ func retrato(id: String) -> Texture2D:
 func precargar_retratos(ids: Array) -> void:
 	for id in ids:
 		precargar("res://assets/portraits/%s.png" % id)
+
+
+## Dibuja una imagen de fondo a pantalla completa (las de 320x180 se ven a escala 4,
+## igual que los fondos de la novela). «oscurecer» (0-1) pone un velo encima para que
+## las piezas del juego se distingan mejor. Precargar la ruta en _ready().
+func dibujar_fondo(ruta: String, oscurecer := 0.0) -> void:
+	var t := tex(ruta)
+	if t:
+		draw_texture_rect(t, Rect2(Vector2.ZERO, size), false)
+	if oscurecer > 0.0:
+		draw_rect(Rect2(Vector2.ZERO, size), Color(Tema.FONDO, oscurecer))
+
+
+## Dibuja un sprite centrado en «centro», ampliado «escala» veces (pixel art: usar
+## enteros para que los píxeles queden parejos) y girado «angulo» radianes.
+func dibujar_sprite(ruta: String, centro: Vector2, escala := 4.0, angulo := 0.0,
+		modulado := Color.WHITE) -> void:
+	var t := tex(ruta)
+	if t == null:
+		return
+	var tam := t.get_size() * escala
+	draw_set_transform(centro + desplazamiento(), angulo)
+	draw_texture_rect(t, Rect2(-tam / 2.0, tam), false, modulado)
+	draw_set_transform(desplazamiento())
+
+
+## Resplandor sin borde duro: círculos concéntricos cada vez más tenues hacia afuera.
+func brillo_suave(centro: Vector2, radio: float, color: Color, capas := 7) -> void:
+	for i in capas:
+		var r := radio * (1.0 - float(i) / capas)
+		draw_circle(centro, r, Color(color, color.a / capas))
+
+
+## Franja superior con el título del minijuego (igual en todos).
+func dibujar_franja_titulo() -> void:
+	draw_rect(Rect2(0, 0, size.x, 64), Color(Tema.FONDO, 0.8))
+	texto(Vector2(30, 42), params.get("titulo", ""), 30, Tema.ACENTO, HORIZONTAL_ALIGNMENT_LEFT, -1, Tema.fuente_titulo())
+
+
+## Texto sobre una banda oscura semitransparente, para que se lea sobre cualquier fondo.
+func texto_con_fondo(centro_x: float, y: float, s: String, tam := 22, color := Tema.TEXTO, ancho := 0.0) -> void:
+	var f := get_theme_default_font()
+	var w := ancho if ancho > 0.0 else f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x + 40.0
+	draw_rect(Rect2(centro_x - w / 2.0, y - tam - 6, w, tam + 18), Color(Tema.FONDO, 0.8))
+	texto_centrado(centro_x, y, s, tam, color)

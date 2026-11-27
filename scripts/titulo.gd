@@ -244,7 +244,8 @@ Alegreya (Juan Pablo del Peral, Huerta Tipográfica) · Cinzel (Natanael Gama) �
 [b]Música y sonidos[/b]
 [color=#a8998a][PENDIENTE: completar fuentes y licencias de los audios del repositorio][/color]
 
-[color=#a8998a]Fondos de escena y retratos secundarios: placeholders generados con tools/generar_placeholders.py[/color][/center]"""
+[b]Fondos de escena, retratos secundarios y arte de los minijuegos[/b]
+Generados con IA (ChatGPT) a partir del arte original y convertidos a pixel art[/center]"""
 	o.contenido.add_child(r)
 	o.boton("Cerrar", o.cerrar).size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_abrir(o)

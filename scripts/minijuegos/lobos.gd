@@ -16,6 +16,9 @@ const FRASES := {
 	"hakan": "¡Hakan lo convence!", "aisha": "¡Aisha lo distrae!",
 }
 
+const FONDO_LOBOS := "res://assets/backgrounds/bosque.png"
+const FONDO_DEFENSA := "res://assets/backgrounds/batalla.png"
+
 var modo := "lobos"
 var total := 12
 var derrotados := 0
@@ -31,7 +34,6 @@ var ayudantes: Array = []     # {id, espera}
 var efectos: Array = []       # {desde, hasta, t, texto}
 var _spawn := 0.6
 var _tiempo := 0.0
-var _decorado: Array = []
 var _mordida := 0.0
 
 
@@ -52,8 +54,8 @@ func _ready() -> void:
 		# Escalonados para que no ayuden todos a la vez
 		ayudantes.append({"id": ids[i], "espera": ayuda * (0.25 + 0.75 * i / maxf(1.0, ids.size()))})
 	precargar_retratos(["asvald"] + ids)
-	for i in 30:
-		_decorado.append({"p": Vector2(_rng.randf_range(0, 1280), _rng.randf_range(70, 720)), "r": _rng.randf_range(24, 64)})
+	precargar(FONDO_LOBOS)
+	precargar(FONDO_DEFENSA)
 
 
 func texto_controles() -> String:
@@ -172,16 +174,9 @@ func _gui_input(event: InputEvent) -> void:
 
 func _draw() -> void:
 	draw_set_transform(desplazamiento())
-	if modo == "lobos":
-		fondo_degradado(Color("#060c08"), Color("#142018"))
-		for d in _decorado:
-			draw_circle(d["p"], d["r"], Color("#0a160e"))
-	else:
-		fondo_degradado(Color("#3a1210"), Color("#1a1210"))
-		for d in _decorado:
-			var p: Vector2 = d["p"]
-			draw_colored_polygon(PackedVector2Array([p + Vector2(-d["r"], 0), p + Vector2(0, -d["r"] * 0.8), p + Vector2(d["r"], 0)]), Color("#2a1a14"))
-			draw_rect(Rect2(p + Vector2(-d["r"] * 0.8, 0), Vector2(d["r"] * 1.6, d["r"] * 0.7)), Color("#22140f"))
+	# El bosque de Gisela o el campo de la batalla final, con un velo para que
+	# los enemigos se distingan bien
+	dibujar_fondo(FONDO_LOBOS if modo == "lobos" else FONDO_DEFENSA, 0.7)
 	# Asvald en el centro
 	draw_circle(CENTRO, RADIO_ALCANCE + 8, Color(Tema.MALO, 0.35 * _mordida))
 	draw_arc(CENTRO, RADIO_ALCANCE, 0, TAU, 48, Color(Tema.BORDE, 0.8), 2)

@@ -4,16 +4,21 @@ extends Minijuego
 ## Fase 2: mantener el fuego bajo. "Lo que no cura el fuego del norte, lo cura la paciencia."
 
 const HIERBAS := [
-	{"id": "sauce", "nombre": "Corteza de sauce", "rasgos": ["Corteza", "Crece junto al agua"], "color": Color("#8a6a44"), "forma": "corteza"},
-	{"id": "menta", "nombre": "Menta", "rasgos": ["Hoja verde", "Crece junto al agua"], "color": Color("#5aa04a"), "forma": "hoja"},
-	{"id": "manzanilla", "nombre": "Manzanilla", "rasgos": ["Flor amarilla", "Aroma dulce"], "color": Color("#f0d060"), "forma": "flor"},
-	{"id": "adelfa", "nombre": "Adelfa", "rasgos": ["Flor rosada", "Venenosa"], "color": Color("#e07a9a"), "forma": "flor"},
-	{"id": "salvia", "nombre": "Salvia", "rasgos": ["Hoja plateada", "Aroma suave"], "color": Color("#a8b8a8"), "forma": "hoja"},
-	{"id": "ajenjo", "nombre": "Ajenjo", "rasgos": ["Hoja plateada", "Muy amarga"], "color": Color("#b8c4b0"), "forma": "hoja"},
-	{"id": "roble", "nombre": "Corteza de roble", "rasgos": ["Corteza", "Crece en el bosque"], "color": Color("#5a4030"), "forma": "corteza"},
-	{"id": "lavanda", "nombre": "Lavanda", "rasgos": ["Flor morada", "Aroma dulce"], "color": Color("#9a7ad0"), "forma": "flor"},
+	{"id": "sauce", "nombre": "Corteza de sauce", "rasgos": ["Corteza", "Crece junto al agua"]},
+	{"id": "menta", "nombre": "Menta", "rasgos": ["Hoja verde", "Crece junto al agua"]},
+	{"id": "manzanilla", "nombre": "Manzanilla", "rasgos": ["Flor amarilla", "Aroma dulce"]},
+	{"id": "adelfa", "nombre": "Adelfa", "rasgos": ["Flor rosada", "Venenosa"]},
+	{"id": "salvia", "nombre": "Salvia", "rasgos": ["Hoja plateada", "Aroma suave"]},
+	{"id": "ajenjo", "nombre": "Ajenjo", "rasgos": ["Hoja plateada", "Muy amarga"]},
+	{"id": "roble", "nombre": "Corteza de roble", "rasgos": ["Corteza", "Crece en el bosque"]},
+	{"id": "lavanda", "nombre": "Lavanda", "rasgos": ["Flor morada", "Aroma dulce"]},
 ]
 const CORRECTAS := ["sauce", "manzanilla", "salvia"]
+const FONDO := "res://assets/minijuegos/mj_hierbas.png"
+const OLLA := "res://assets/minijuegos/sprite_olla.png"
+## Centro del caldero en pantalla y boca del caldero (de donde salen las burbujas)
+const POS_OLLA := Vector2(640, 440)
+const BOCA_OLLA := Vector2(640, 372)
 const PISTAS := [
 	"«Una corteza... de las que crecen junto al agua.»",
 	"«Una flor amarilla, de aroma dulce.»",
@@ -49,6 +54,10 @@ func _ready() -> void:
 	var b: Array = param("banda", [0.45, 0.68])
 	banda = Vector2(float(b[0]), float(b[1]))
 	cuantas_malas = bool(param("cuantas_malas", true))
+	precargar(FONDO)
+	precargar(OLLA)
+	for h in HIERBAS:
+		precargar(_ruta_hierba(h["id"]))
 	orden = range(HIERBAS.size())
 	orden.shuffle()
 	for i in orden.size():
@@ -78,7 +87,7 @@ func _process(delta: float) -> void:
 		else:
 			sobrecalor = maxf(0.0, sobrecalor - delta * 0.5)
 		if _rng.randf() < temperatura * 0.6:
-			_burbujas.append({"p": Vector2(_rng.randf_range(560, 720), 470), "t": 1.0})
+			_burbujas.append({"p": BOCA_OLLA + Vector2(_rng.randf_range(-60, 60), 0), "t": 1.0})
 		if progreso >= meta:
 			ganar("La infusión huele a río y a flores. Calipso sonríe por primera vez.")
 	for b in _burbujas:
@@ -136,37 +145,13 @@ func _avisar(s: String) -> void:
 	aviso_t = 2.5
 
 
-func _dibujar_hierba(c: Vector2, h: Dictionary, escala := 1.0) -> void:
-	var col: Color = h["color"]
-	match h["forma"]:
-		"hoja":
-			for k in 3:
-				var a := -0.6 + k * 0.6
-				var dir := Vector2(sin(a), -cos(a))
-				var base := c + Vector2(0, 20) * escala
-				var punta := base + dir * 46 * escala
-				var lado := dir.orthogonal() * 12 * escala
-				draw_colored_polygon(PackedVector2Array([base, (base + punta) / 2 + lado, punta, (base + punta) / 2 - lado]), col)
-				draw_line(base, punta, col.darkened(0.3), 2)
-		"flor":
-			draw_line(c + Vector2(0, 30) * escala, c, Color("#4a7a3a"), 3)
-			for k in 6:
-				var a := TAU * k / 6.0
-				draw_circle(c + Vector2(cos(a), sin(a)) * 12 * escala, 9 * escala, col)
-			draw_circle(c, 7 * escala, Color("#f8e8a0") if col != Color("#f0d060") else Color("#c08a20"))
-		"corteza":
-			draw_rect(Rect2(c - Vector2(16, 26) * escala, Vector2(32, 52) * escala), col)
-			for k in 4:
-				draw_line(c + Vector2(-12 + k * 8, -24) * escala, c + Vector2(-10 + k * 8, 24) * escala, col.darkened(0.35), 2)
+func _ruta_hierba(id: String) -> String:
+	return "res://assets/minijuegos/hierba_%s.png" % id
 
 
 func _draw() -> void:
-	fondo_degradado(Color("#c8b890"), Color("#7a6848"))
-	for i in 7:
-		var x := 60 + i * 200.0
-		draw_rect(Rect2(x, 40, 34, 200), Color("#e8e0d0", 0.35))
-	draw_rect(Rect2(0, 0, 1280, 64), Color(Tema.FONDO, 0.85))
-	texto(Vector2(30, 42), params.get("titulo", "La infusión de Calipso"), 30, Tema.ACENTO, HORIZONTAL_ALIGNMENT_LEFT, -1, Tema.fuente_titulo())
+	dibujar_fondo(FONDO, 0.15)
+	dibujar_franja_titulo()
 	var calipso := retrato("calipso")
 	if fase == 1:
 		draw_texture_rect(calipso, Rect2(150, 86, 140, 140), false)
@@ -180,32 +165,33 @@ func _draw() -> void:
 			var sel: bool = h["id"] in elegidas
 			draw_rect(r, Color("#f2e8d2") if not sel else Color("#ffe6b0"))
 			draw_rect(r, Tema.ACENTO if sel else (Tema.ACENTO_CLARO if i == _hover else Color("#8a7458")), false, 4 if sel else 2)
-			_dibujar_hierba(r.position + Vector2(r.size.x / 2, 54), h)
-			texto(r.position + Vector2(0, 112), h["nombre"], 21, Color("#2a1a10"), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, Tema.fuente_negrita())
-			texto(r.position + Vector2(0, 140), " · ".join(h["rasgos"]), 17, Color("#5a4630"), HORIZONTAL_ALIGNMENT_CENTER, r.size.x)
+			dibujar_sprite(_ruta_hierba(h["id"]), r.position + Vector2(r.size.x / 2, 56), 3.0)
+			texto(r.position + Vector2(0, 124), h["nombre"], 21, Color("#2a1a10"), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, Tema.fuente_negrita())
+			texto(r.position + Vector2(0, 148), " · ".join(h["rasgos"]), 17, Color("#5a4630"), HORIZONTAL_ALIGNMENT_CENTER, r.size.x)
 		var listo := elegidas.size() == 3
 		draw_rect(boton_preparar, Tema.ACENTO if listo else Color("#8a7458"))
 		texto(boton_preparar.position + Vector2(0, 34), "Preparar (%d/3)" % elegidas.size(), 24, Tema.FONDO, HORIZONTAL_ALIGNMENT_CENTER, boton_preparar.size.x, Tema.fuente_negrita())
 	else:
 		draw_texture_rect(calipso, Rect2(120, 140, 160, 160), false)
 		draw_rect(Rect2(120, 140, 160, 160), Tema.BORDE, false, 3)
-		texto(Vector2(90, 340), "«Despacio... sin que hierva.»", 22, Color("#2a1a10"))
-		# Olla y fuego
+		draw_rect(Rect2(80, 314, 330, 40), Color(Tema.FONDO, 0.8))
+		texto(Vector2(92, 342), "«Despacio... sin que hierva.»", 22, Tema.TEXTO)
+		# Caldero y fuego (las llamas van delante, lamiendo el fondo del caldero)
+		dibujar_sprite(OLLA, POS_OLLA, 4.0)
 		var llama := 0.4 + temperatura
+		brillo_suave(Vector2(640, 580), 150, Color(1.0, 0.5, 0.15, 0.5 * llama))
 		for k in 9:
 			var x := 560 + k * 20.0
 			var h := (30 + sin(_tiempo * 9 + k) * 10) * llama
-			draw_colored_polygon(PackedVector2Array([Vector2(x - 12, 600), Vector2(x, 600 - h * 1.6), Vector2(x + 12, 600)]),
+			draw_colored_polygon(PackedVector2Array([Vector2(x - 12, 592), Vector2(x, 592 - h * 1.6), Vector2(x + 12, 592)]),
 					Color(1.0, 0.4 + 0.3 * (1 - temperatura), 0.1, 0.9))
-		draw_colored_polygon(PackedVector2Array([Vector2(520, 460), Vector2(760, 460), Vector2(730, 580), Vector2(550, 580)]), Color("#3a3a42"))
-		draw_rect(Rect2(510, 450, 260, 16), Color("#55555e"))
-		draw_rect(Rect2(530, 452, 220, 10), Color("#7a9a60").lerp(Color("#c8a040"), progreso / meta))
 		for b in _burbujas:
 			draw_arc(b["p"], 5, 0, TAU, 10, Color(1, 1, 1, b["t"] * 0.7), 2)
 		if temperatura > banda.y + 0.12:
-			texto_centrado(640, 420, "¡Está hirviendo!", 30, Tema.MALO, Tema.fuente_negrita())
+			texto_con_fondo(640, 300, "¡Está hirviendo!", 30, Tema.MALO)
 		# Termómetro
 		var termo := Rect2(880, 180, 50, 420)
+		draw_rect(Rect2(866, 160, 200, 460), Color(Tema.FONDO, 0.7))
 		draw_rect(termo, Color("#2a201a"))
 		var y_band_top := termo.end.y - banda.y * termo.size.y
 		var y_band_bot := termo.end.y - banda.x * termo.size.y
@@ -214,14 +200,15 @@ func _draw() -> void:
 		var y_t := termo.end.y - temperatura * termo.size.y
 		draw_rect(Rect2(termo.position.x - 14, y_t - 4, termo.size.x + 28, 8), Tema.TEXTO)
 		draw_rect(termo, Tema.BORDE, false, 3)
-		texto(Vector2(950, y_band_top + 30), "Tibio", 22, Color("#2a1a10"))
+		texto(Vector2(950, y_band_top + 30), "Tibio", 22, Tema.BUENO)
 		texto(Vector2(950, termo.position.y + 30), "Hirviendo", 22, Tema.MALO)
 		# Progreso
-		var barra := Rect2(440, 640, 400, 26)
+		var barra := Rect2(440, 646, 400, 26)
+		draw_rect(Rect2(420, 614, 440, 70), Color(Tema.FONDO, 0.8))
 		draw_rect(barra, Color("#2a201a"))
 		draw_rect(Rect2(barra.position, Vector2(barra.size.x * progreso / meta, barra.size.y)), Color("#7fbf6a"))
 		draw_rect(barra, Tema.BORDE, false, 2)
-		texto(barra.position + Vector2(0, -10), "Infusión", 20, Color("#2a1a10"))
+		texto(barra.position + Vector2(0, -8), "Infusión", 20, Tema.TEXTO)
 	if aviso_t > 0:
 		draw_rect(Rect2(240, 594, 800, 42), Color(Tema.FONDO, 0.85 * minf(aviso_t, 1)))
 		texto_centrado(640, 623, aviso, 22, Color(Tema.TEXTO, minf(aviso_t, 1)))

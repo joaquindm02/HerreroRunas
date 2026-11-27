@@ -7,7 +7,8 @@ producen las ilustraciones definitivas. Para reemplazar uno, basta con poner un
 PNG con el mismo nombre en assets/backgrounds/ o assets/portraits/ (idealmente
 320x180 para fondos y 96x96 para retratos, igual que la portada y los sprites).
 
-Uso:  python3 tools/generar_placeholders.py
+Uso:  python3 tools/generar_placeholders.py            # solo crea los que falten
+      python3 tools/generar_placeholders.py --forzar   # pisa el arte actual
 """
 import math
 import os
@@ -692,13 +693,24 @@ def retrato(id_, colores):
 
 
 def main():
+    # Los placeholders ya fueron reemplazados por arte definitivo: por defecto este
+    # script solo crea los que falten y nunca pisa una imagen existente.
+    import sys
+    forzar = "--forzar" in sys.argv
     os.makedirs(os.path.join(RAIZ, "backgrounds"), exist_ok=True)
-    for nombre, fn in ESCENAS.items():
-        img = fn(random.Random(nombre))
-        img.save(os.path.join(RAIZ, "backgrounds", nombre + ".png"))
-    for nombre, colores in RETRATOS.items():
-        retrato(nombre, colores).save(os.path.join(RAIZ, "portraits", nombre + ".png"))
-    print("Fondos:", len(ESCENAS), " Retratos:", len(RETRATOS))
+    creados = saltados = 0
+    trabajos = [("backgrounds", n, lambda fn=fn, n=n: fn(random.Random(n))) for n, fn in ESCENAS.items()]
+    trabajos += [("portraits", n, lambda c=c, n=n: retrato(n, c)) for n, c in RETRATOS.items()]
+    for carpeta, nombre, generar in trabajos:
+        ruta = os.path.join(RAIZ, carpeta, nombre + ".png")
+        if os.path.exists(ruta) and not forzar:
+            saltados += 1
+            continue
+        generar().save(ruta)
+        creados += 1
+    print("Creados: %d  Ya existían (no se tocaron): %d" % (creados, saltados))
+    if saltados and not forzar:
+        print("Para sobrescribir el arte actual con placeholders: --forzar")
 
 
 if __name__ == "__main__":
